@@ -33,7 +33,7 @@ class CampaignChapterRegistryTest {
                 TerrainBiome.FROSTBOUND,
                 TerrainBiome.COPPERWOOD,
                 TerrainBiome.ASHEN_MARCH,
-                TerrainBiome.SUNKEN_MARSHES,
+                TerrainBiome.LUMINOUS_MYCELIUM,
                 TerrainBiome.FROSTBOUND,
                 TerrainBiome.ASHEN_MARCH,
                 TerrainBiome.FROSTBOUND,

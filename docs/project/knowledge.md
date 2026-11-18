@@ -536,6 +536,13 @@ Projectile catalog entries that use the shared animation helper provide the
 `anim_ammunition_<target>` prefix; the helper appends `_flight` and `_impact`
 to resolve the matching frame sequences.
 
+Every generated animation prompt—character, spell, or ammunition—must
+explicitly require the complete subject and every effect to remain inside the
+canvas on every frame, with transparent safety margins on all sides. Prompts
+must forbid cropping and any content touching or crossing a canvas edge, and
+direct the model to reduce subject/effect scale or expand the canvas when
+needed. Treat this as a generation requirement, not just a post-export check.
+
 The current match HUD uses a three-zone top rail (BLUE fortress health,
 Retreat/timer/wind/pause, RED fortress health) and a three-group bottom dock
 (Supply and units/orders, ammunition, spells and Mana). The Supply/Units group
@@ -895,7 +902,7 @@ Campaign wind is now passed from `CampaignLevelDefinition.initialWind` through
 `MatchViewModel`, `LocalMatchGateway` and `MatchSession` into
 `SimulationConfig.windAccelerationX` and
 `SimulationConfig.windAccelerationScale`. The simulation uses a physical
-scale of `390`; the Android trajectory preview uses the same scale so its
+scale of `760`; the Android trajectory preview uses the same scale so its
 projected deflection matches the stronger projectile response. The snapshot
 continues to expose normalized strength values for the HUD. Campaign
 definitions currently use deterministic alternating directions and four
@@ -905,6 +912,12 @@ Wind is dynamic during gameplay: after an initial 8-second period it changes
 through a deterministic 3-second transition, then schedules the next change
 after 18–24 seconds. `game-simulation/WindSystem` owns this state so the
 Android layer only renders the current snapshot.
+The current maximum wind strength is `1.9`. At the HUD's high-wind threshold
+(`0.75`) and above, full-power ROCK, SIEGE_BOMB, and POWDER_BARREL shots land
+short in a headwind for both teams; medium-strength and calm shots retain
+fortress reach. `HeadwindRangeTest` covers both sides and ammunition types.
+Projectile simulation and Android's trajectory preview use the same
+acceleration scale and per-ammunition wind response.
 
 The HUD is rendered as an overlay on the battlefield rather than as a separate
 black strip above the map.
@@ -1211,15 +1224,21 @@ must go through commands and domain/application boundaries.
   compositions. Its source ZIP/MP4 are
   `animgen-field-loop-24-frames.zip` and
   `animgen-field-loop-video-preview.mp4`.
-- PLAGUE_CAULDRON uses its approved 24-frame 768×576 impact sequence for
-  both the cauldron breakup and lingering poison cloud; no separate cloud
-  animation is loaded. The impact grows from the cauldron size to a visible
-  cloud footprint of about 600×450 world units, overlays units at 50%
-  opacity, then loops mature impact frames until the six-second effect fades.
-  The presentation clock pauses with the match and follows the wind-drifted
-  effect along the terrain; the cauldron's drift rate is 75% of the
-  wind-derived rate. Its gameplay and lingering radii are both 300 world
-  units, matching the cloud's approximate 600-unit visible width.
+- PLAGUE_CAULDRON uses a 24-frame transparent 768×576 impact sequence for both
+  the cauldron breakup and lingering poison cloud; no separate cloud animation
+  is loaded. It transitions from the flight cauldron to a cloud-only final
+  frame. Soft alpha feathering over the outer 12% horizontally and 8%
+  vertically prevents impact fragments from ending abruptly at the canvas
+  edge; the asset test checks transparent edges and a safely inset final cloud.
+  The original AnimGen ZIP/MP4 and feathered frame ZIP are preserved under
+  `assets_src/ammunition/plague-cauldron/impact/`. The impact grows from the
+  cauldron size to a visible cloud footprint of about 600×450 world units,
+  overlays units at 50% opacity, then loops mature impact frames until the
+  three-second effect fades; its balance profile applies 20 unit damage per
+  one-second tick. The presentation clock pauses with the match and follows the
+  wind-drifted effect along the terrain; the cauldron's drift rate
+  is 75% of the wind-derived rate. Its gameplay and lingering radii are both
+  300 world units, matching the cloud's approximate 600-unit visible width.
 - The user supplied an isolated 1254×1254 RGBA Fire Rain shard image generated
   in a separate tool. It was uploaded as the fragment-flight first frame; the
   composite ammunition icon was not sent to AnimGen for this phase. The
@@ -1249,9 +1268,12 @@ must go through commands and domain/application boundaries.
 - All projectile collision radii are half their previous values, including
   the default fortress collision margin (23 world units); impact and damage
   radii are unchanged.
-- ROCK impact sprites use the same render size as the flying rock through
-  frame 8 and expand from breakup frame 9, avoiding an apparent size jump
-  before impact.
+- ROCK impact uses 32 transparent 512×474 frames with a compact tan-grey dust
+  burst and subtle shockwave. Every frame has transparent canvas edges, which
+  the dedicated asset test checks. The original AnimGen ZIP and MP4 are
+  preserved under `assets_src/ammunition/rock/impact/`. Runtime sizing remains
+  unchanged: the rock matches flight size through frame 8 and expands from
+  breakup frame 9, avoiding an apparent size jump before impact.
 - SIEGE_BOMB renders at 18 world units in flight and 54 world units on impact;
   these are presentation sizes and do not affect collision or damage.
 - Siege Bomb flight now uses the approved 32-frame transparent AnimGen
@@ -1404,10 +1426,25 @@ missing art. `studio/config/animations.json` is maintained by hand:
 add new targets there and list sequences without a runtime loader in
 `withoutLoader` (currently `anim_ammunition_fire_rain_impact`). Single-frame
 boss idles have a static loader; multi-frame boss idles are runtime-loaded only
-when their target is listed in `runtimeBossIdleTargets`. Other boss states are
-runtime-loaded only when their exact sequence IDs appear in
-`runtimeBossSequences`, which lists the Oak's `attack_left`, `attack_right`,
-and `death` sequences plus Boulderbloom's campaign-only `campaign_idle`.
+when their target is listed in `runtimeBossIdleTargets`; this includes Ancient
+War Oak, Burntwood Warden and the Luminous Mycelium Siege Lord. Other boss
+states are runtime-loaded only when their exact sequence IDs appear in
+`runtimeBossSequences`: Boulderbloom's `walk`, `attack_left` and campaign-only
+`campaign_idle`; Luminous Mycelium Siege Lord's `attack_left`, `attack_right`,
+`death` and `hit_overlay`; and Ancient War Oak's `attack_left`, `attack_right`
+and `death`.
+Burntwood Warden's match idle is a 4-second, 60-frame 512×512 RGBA loop with
+pulsing embers, nearby sparks and a subtle eye blink. Frames run from
+`anim_boss_burntwood_warden_idle_000` through
+`anim_boss_burntwood_warden_idle_059`. Measured frame and reference-art bounds
+preserve the existing sprite size and alignment despite transparent padding;
+the original AnimGen ZIP and preview are in
+`assets_src/animgen/bosses/burntwood_warden/idle/`.
+Level 45 uses the Luminous Mycelium Siege Lord presentation without changing
+the existing central-objective profile. It has a 75-frame idle, two 60-frame
+directional attacks, a 60-frame death sequence and a 12-frame unit-hit overlay.
+The overlay is triggered from existing boss-hit and damage events; no
+simulation behavior or timing is added.
 Campaign marker idles are stored separately from match idles: Oak reuses its
 existing idle, while Boulderbloom's 32 480×480 frames are decoded on demand
 through a bounded cache and never enter the battlefield renderer. The left
@@ -1552,10 +1589,15 @@ its feet aligned to a 12px bottom margin. Level 10 maps to `presentationKey`
 32-frame, 4-second transparent walk loop while marching or enraged. Original
 AnimGen outputs are in
 `assets_src/animgen/bosses/green_frontier_chapter1_final_boss/walk-left/`.
-Level 50 still maps to Thorncrown. Mobile siege bosses are RED allies: RED
-units and damage cannot target or damage them, and they attack only active
-BLUE units before reaching the BLUE gate. Central objectives remain
-contestable by both teams.
+The boss also has one 45-frame, 3-second `attack_left` sequence, triggered by
+the existing unit-attack presentation event; no gameplay timing or balance was
+changed. Its original ZIP/MP4 are in
+`assets_src/animgen/bosses/green_frontier_chapter1_final_boss/attack-left/`.
+The imported frames are unmodified for in-game evaluation; frames 022–031 touch
+the lower canvas edge and frame 044 has a 2px left alpha margin. Level 50 still
+maps to Thorncrown. Mobile siege bosses are RED allies: RED units and damage
+cannot target or damage them, and they attack only active BLUE units before
+reaching the BLUE gate. Central objectives remain contestable by both teams.
 
 ## Push workflow
 

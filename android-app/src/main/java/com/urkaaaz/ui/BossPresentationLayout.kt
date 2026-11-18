@@ -8,6 +8,41 @@ data class BossSpriteDrawBounds(
 )
 
 object BossPresentationLayout {
+    fun frameDrawBoundsAtGroundBaseline(
+        centerX: Float,
+        groundBaselineY: Float,
+        visualWidth: Float,
+        visualHeight: Float,
+        animation: BossSpriteAnimationDefinition,
+    ): BossSpriteDrawBounds =
+        frameDrawBounds(
+            centerX = centerX,
+            baselineY = groundBaselineY +
+                (1f - animation.referenceArtBounds.bottom) * visualHeight,
+            visualWidth = visualWidth,
+            visualHeight = visualHeight,
+            animation = animation,
+        )
+
+    fun staticDrawBounds(
+        centerX: Float,
+        baselineY: Float,
+        visualWidth: Float,
+        visualHeight: Float,
+        artBounds: BossArtBounds,
+    ): BossSpriteDrawBounds {
+        require(visualWidth > 0f && visualHeight > 0f)
+
+        val canvasWidth = visualWidth / artBounds.width
+        val canvasHeight = visualHeight / artBounds.height
+        return BossSpriteDrawBounds(
+            centerX = centerX + (0.5f - artBounds.centerX) * canvasWidth,
+            baselineY = baselineY + (1f - artBounds.bottom) * canvasHeight,
+            width = canvasWidth,
+            height = canvasHeight,
+        )
+    }
+
     fun frameDrawBounds(
         centerX: Float,
         baselineY: Float,

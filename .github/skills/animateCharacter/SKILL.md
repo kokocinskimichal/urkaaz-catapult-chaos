@@ -250,6 +250,11 @@ player-facing direction and the right/red source facing the opponent-facing
 direction; do not ask the model to change team colors or flip the character.
 Use `negative_prompt` only if the chosen model supports it. Do not ask the
 model to combine multiple animation states or team variants into a sheet.
+Every prompt must explicitly require the complete character and all visual
+effects to remain inside the canvas on every frame, with transparent safety
+margins on all sides. State that nothing may be cropped or touch/cross a canvas
+edge; request a smaller subject scale or expanded canvas if the motion needs
+more room.
 
 ## Validation and Android integration
 

@@ -61,6 +61,29 @@ data class BossSpriteAnimationDefinition(
 
 typealias BossIdleAnimationDefinition = BossSpriteAnimationDefinition
 
+data class BossHitOverlayAnimationDefinition(
+    val sequenceType: String,
+    val frameCount: Int,
+    val durationMilliseconds: Long,
+    val frameWidth: Int,
+    val frameHeight: Int,
+    val canvasSizeToUnitSpriteHeight: Float,
+) {
+    init {
+        require(sequenceType.matches(Regex("[a-z][a-z0-9_]*")))
+        require(frameCount > 0)
+        require(durationMilliseconds > 0L)
+        require(frameWidth > 0 && frameHeight > 0)
+        require(canvasSizeToUnitSpriteHeight > 0f)
+    }
+
+    fun frameIndex(elapsedMilliseconds: Long): Int {
+        val position = elapsedMilliseconds.coerceAtLeast(0L)
+            .coerceAtMost(durationMilliseconds - 1L)
+        return (position * frameCount / durationMilliseconds).toInt()
+    }
+}
+
 data class CampaignMarkerIdleAnimationDefinition(
     val sequenceType: String,
     val frameCount: Int,
@@ -96,7 +119,9 @@ data class BossPresentationDefinition(
     val walkAnimation: BossSpriteAnimationDefinition? = null,
     val attackAnimations: Map<BossAttackDirection, BossSpriteAnimationDefinition> = emptyMap(),
     val deathAnimation: BossSpriteAnimationDefinition? = null,
+    val hitOverlayAnimation: BossHitOverlayAnimationDefinition? = null,
     val visualScale: Float = 1f,
+    val staticArtBounds: BossArtBounds? = null,
 ) {
     init {
         require(visualScale > 0f)
@@ -139,6 +164,112 @@ object BossPresentationCatalog {
             right = 308f / 384f,
             bottom = 311f / 384f,
         ),
+    )
+    private val LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS = BossArtBounds(
+        left = 283f / 1254f,
+        top = 130f / 1254f,
+        right = 962f / 1254f,
+        bottom = 1105f / 1254f,
+    )
+    private val LUMINOUS_MYCELIUM_SIEGE_LORD_IDLE_ANIMATION = BossSpriteAnimationDefinition(
+        frameCount = 75,
+        durationMilliseconds = 5_042L,
+        frameWidth = 384,
+        frameHeight = 384,
+        referenceArtBounds = LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS,
+        frameArtBounds = BossArtBounds(
+            left = 87f / 384f,
+            top = 39f / 384f,
+            right = 295f / 384f,
+            bottom = 339f / 384f,
+        ),
+    )
+    private val LUMINOUS_MYCELIUM_SIEGE_LORD_ATTACK_LEFT_ANIMATION =
+        BossSpriteAnimationDefinition(
+            frameCount = 60,
+            durationMilliseconds =
+                BossAttackAnimationTiming.ANCIENT_WAR_OAK_UNIT_ATTACK_DURATION_MILLISECONDS,
+            frameWidth = 512,
+            frameHeight = 384,
+            referenceArtBounds = LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS,
+            frameArtBounds = BossArtBounds(
+                left = 192f / 512f,
+                top = 114f / 384f,
+                right = 347f / 512f,
+                bottom = 337f / 384f,
+            ),
+            loops = false,
+        )
+    private val LUMINOUS_MYCELIUM_SIEGE_LORD_ATTACK_RIGHT_ANIMATION =
+        BossSpriteAnimationDefinition(
+            frameCount = 60,
+            durationMilliseconds =
+                BossAttackAnimationTiming.ANCIENT_WAR_OAK_UNIT_ATTACK_DURATION_MILLISECONDS,
+            frameWidth = 512,
+            frameHeight = 384,
+            referenceArtBounds = LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS,
+            frameArtBounds = BossArtBounds(
+                left = 165f / 512f,
+                top = 114f / 384f,
+                right = 319f / 512f,
+                bottom = 337f / 384f,
+            ),
+            loops = false,
+        )
+    private val LUMINOUS_MYCELIUM_SIEGE_LORD_DEATH_ANIMATION =
+        BossSpriteAnimationDefinition(
+            frameCount = 60,
+            durationMilliseconds = 4_000L,
+            frameWidth = 512,
+            frameHeight = 384,
+            referenceArtBounds = LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS,
+            frameArtBounds = BossArtBounds(
+                left = 178f / 512f,
+                top = 114f / 384f,
+                right = 333f / 512f,
+                bottom = 337f / 384f,
+            ),
+            loops = false,
+        )
+    private val BURNTWOOD_WARDEN_REFERENCE_ART_BOUNDS = BossArtBounds(
+        left = 129f / 1254f,
+        top = 97f / 1254f,
+        right = 1144f / 1254f,
+        bottom = 1152f / 1254f,
+    )
+    private val BURNTWOOD_WARDEN_IDLE_ANIMATION = BossSpriteAnimationDefinition(
+        frameCount = 60,
+        durationMilliseconds = 4_000L,
+        frameWidth = 512,
+        frameHeight = 512,
+        referenceArtBounds = BURNTWOOD_WARDEN_REFERENCE_ART_BOUNDS,
+        frameArtBounds = BossArtBounds(
+            left = 93f / 512f,
+            top = 134f / 512f,
+            right = 426f / 512f,
+            bottom = 479f / 512f,
+        ),
+    )
+    private val BOULDERBLOOM_REFERENCE_ART_BOUNDS = BossArtBounds(
+        left = 12f / 1145f,
+        top = 310f / 1374f,
+        right = 1133f / 1145f,
+        bottom = 1362f / 1374f,
+    )
+    private val BOULDERBLOOM_ATTACK_LEFT_ANIMATION = BossSpriteAnimationDefinition(
+        frameCount = 45,
+        durationMilliseconds = 3_000L,
+        frameWidth = 576,
+        frameHeight = 768,
+        referenceArtBounds = BOULDERBLOOM_REFERENCE_ART_BOUNDS,
+        frameArtBounds = BossArtBounds(
+            left = 162f / 576f,
+            top = 356f / 768f,
+            right = 437f / 576f,
+            bottom = 659f / 768f,
+        ),
+        loops = false,
+        referenceCanvasAspect = 1145f / 1374f,
     )
 
     private val definitions = mapOf(
@@ -221,12 +352,7 @@ object BossPresentationCatalog {
                 durationMilliseconds = 4_000L,
                 frameWidth = 480,
                 frameHeight = 576,
-                referenceArtBounds = BossArtBounds(
-                    left = 12f / 1145f,
-                    top = 310f / 1374f,
-                    right = 1133f / 1145f,
-                    bottom = 1362f / 1374f,
-                ),
+                referenceArtBounds = BOULDERBLOOM_REFERENCE_ART_BOUNDS,
                 frameArtBounds = BossArtBounds(
                     left = 49f / 480f,
                     top = 186f / 576f,
@@ -235,11 +361,15 @@ object BossPresentationCatalog {
                 ),
                 referenceCanvasAspect = 1145f / 1374f,
             ),
+            attackAnimations = mapOf(
+                BossAttackDirection.LEFT to BOULDERBLOOM_ATTACK_LEFT_ANIMATION,
+            ),
             visualScale = 1.29f,
         ),
         "burntwood_warden" to BossPresentationDefinition(
             staticSprite = "anim_boss_burntwood_warden_idle_000",
             nameResource = R.string.boss_name_burntwood_warden,
+            idleAnimation = BURNTWOOD_WARDEN_IDLE_ANIMATION,
         ),
         "copperwood_final_boss" to BossPresentationDefinition(
             staticSprite = "anim_boss_copperwood_final_boss_idle_000",
@@ -248,6 +378,27 @@ object BossPresentationCatalog {
         "copperwood_siege_lord" to BossPresentationDefinition(
             staticSprite = "anim_boss_copperwood_siege_lord_idle_000",
             nameResource = R.string.boss_name_copperwood_siege_lord,
+        ),
+        "luminous_mycelium_siege_lord" to BossPresentationDefinition(
+            staticSprite = "anim_boss_luminous_mycelium_siege_lord_idle_000",
+            nameResource = R.string.boss_name_luminous_mycelium_siege_lord,
+            idleAnimation = LUMINOUS_MYCELIUM_SIEGE_LORD_IDLE_ANIMATION,
+            visualScale = 720f /
+                (432f * LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS.height),
+            staticArtBounds = LUMINOUS_MYCELIUM_SIEGE_LORD_REFERENCE_ART_BOUNDS,
+            attackAnimations = mapOf(
+                BossAttackDirection.LEFT to LUMINOUS_MYCELIUM_SIEGE_LORD_ATTACK_LEFT_ANIMATION,
+                BossAttackDirection.RIGHT to LUMINOUS_MYCELIUM_SIEGE_LORD_ATTACK_RIGHT_ANIMATION,
+            ),
+            deathAnimation = LUMINOUS_MYCELIUM_SIEGE_LORD_DEATH_ANIMATION,
+            hitOverlayAnimation = BossHitOverlayAnimationDefinition(
+                sequenceType = "hit_overlay",
+                frameCount = 12,
+                durationMilliseconds = 500L,
+                frameWidth = 512,
+                frameHeight = 512,
+                canvasSizeToUnitSpriteHeight = 1.8f,
+            ),
         ),
         "frozen_troll" to BossPresentationDefinition(
             staticSprite = "anim_boss_frozen_troll_idle_000",
@@ -320,5 +471,21 @@ object BossPresentationCatalog {
             "Boss death frame index $frameIndex is outside 0 until ${animation.frameCount}"
         }
         return "anim_boss_${presentationKey}_death_${frameIndex.toString().padStart(3, '0')}"
+    }
+
+    fun hitOverlayFrameSpritePrefix(presentationKey: String): String {
+        val animation = definition(presentationKey).hitOverlayAnimation
+            ?: error("No boss hit overlay animation is registered for '$presentationKey'")
+        return "anim_boss_${presentationKey}_${animation.sequenceType}"
+    }
+
+    fun hitOverlayFrameSpriteName(presentationKey: String, frameIndex: Int): String {
+        val animation = definition(presentationKey).hitOverlayAnimation
+            ?: error("No boss hit overlay animation is registered for '$presentationKey'")
+        require(frameIndex in 0 until animation.frameCount) {
+            "Boss hit overlay frame index $frameIndex is outside 0 until ${animation.frameCount}"
+        }
+        return "${hitOverlayFrameSpritePrefix(presentationKey)}_" +
+            frameIndex.toString().padStart(3, '0')
     }
 }

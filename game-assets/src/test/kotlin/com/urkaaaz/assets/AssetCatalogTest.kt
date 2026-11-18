@@ -62,6 +62,14 @@ class AssetCatalogTest {
                 AssetCategory.ROCK to 6,
                 AssetCategory.PROP to 6,
             ),
+            "luminous_mycelium" to mapOf(
+                AssetCategory.CAP to 1,
+                AssetCategory.PROP to 8,
+                AssetCategory.RELIC to 18,
+                AssetCategory.ROCK to 8,
+                AssetCategory.SOIL to 1,
+                AssetCategory.TREE to 8,
+            ),
         )
 
         expectedCounts.forEach { (biome, counts) ->
@@ -77,7 +85,15 @@ class AssetCatalogTest {
             }
         }
         assertTrue("sunken_marshes" in catalog.availableBiomes())
-        listOf("green_frontier", "frostbound", "copperwood", "ashen_march", "sunken_marshes")
+        assertTrue("luminous_mycelium" in catalog.availableBiomes())
+        listOf(
+            "green_frontier",
+            "frostbound",
+            "copperwood",
+            "ashen_march",
+            "sunken_marshes",
+            "luminous_mycelium",
+        )
             .forEach { biome ->
                 val sharedMediumRelics = catalog.assetsForBiome(biome)
                     .filter { it.stableKey.startsWith("relic.shared.medium.") }

@@ -68,6 +68,7 @@ internal class BattlefieldRenderer(
         fortressShieldHitAnimation: FortressShieldHitAnimationFrame?,
         runicBastionPresentation: RunicBastionPresentationFrame,
         bossPresentation: BossPresentationFrame,
+        bossHitOverlayPresentation: BossHitOverlayPresentationFrame,
         fireRainPresentation: FireRainPresentationFrame,
         plagueCauldronPresentation: PlagueCauldronPresentationFrame,
         sapperBombPresentation: SapperBombPresentationFrame,
@@ -330,6 +331,7 @@ internal class BattlefieldRenderer(
             deathAnimationClock,
             sapperReturnAnimationClock,
             sapperMoveAnimationClock,
+            bossHitOverlayPresentation,
         )
         drawPlagueCauldronClouds(
             canvas = canvas,
@@ -637,9 +639,13 @@ internal class BattlefieldRenderer(
         val baselineY = worldToViewY(boss.groundY, viewportHeight)
         val hitboxWidth = worldToViewWidth(boss.collisionWidth, viewportWidth)
         val hitboxHeight = worldToViewHeight(boss.collisionHeight, viewportHeight)
+        val staticArtBounds = definition.staticArtBounds
         // Fit the reference art into the hitbox, so wider attack canvases do not
         // change the body size between idle and attack frames.
         val sourceAspect = animation?.referenceCanvasAspect
+            ?: staticArtBounds?.let {
+                bitmap.width * it.width / (bitmap.height.coerceAtLeast(1) * it.height)
+            }
             ?: (bitmap.width.toFloat() / bitmap.height.coerceAtLeast(1))
         val hitboxAspect = hitboxWidth / hitboxHeight
         val visualWidth: Float
@@ -653,14 +659,30 @@ internal class BattlefieldRenderer(
         }
         val presentationWidth = visualWidth * definition.visualScale
         val presentationHeight = visualHeight * definition.visualScale
-        val drawBounds = animation?.let {
-            BossPresentationLayout.frameDrawBounds(
+        val drawBounds = when {
+            animation != null && staticArtBounds != null ->
+                BossPresentationLayout.frameDrawBoundsAtGroundBaseline(
+                    centerX = centerX,
+                    groundBaselineY = baselineY,
+                    visualWidth = presentationWidth,
+                    visualHeight = presentationHeight,
+                    animation = animation,
+                )
+            animation != null -> BossPresentationLayout.frameDrawBounds(
                 centerX = centerX,
                 baselineY = baselineY,
                 visualWidth = presentationWidth,
                 visualHeight = presentationHeight,
-                animation = it,
+                animation = animation,
             )
+            staticArtBounds != null -> BossPresentationLayout.staticDrawBounds(
+                centerX = centerX,
+                baselineY = baselineY,
+                visualWidth = presentationWidth,
+                visualHeight = presentationHeight,
+                artBounds = staticArtBounds,
+            )
+            else -> null
         }
         if (drawBounds == null) {
             drawTextureAtWorldSize(
@@ -1104,9 +1126,12 @@ internal class BattlefieldRenderer(
         deathAnimationClock: UnitDeathAnimationClock,
         sapperReturnAnimationClock: SapperReturnAnimationClock,
         sapperMoveAnimationClock: SapperMoveAnimationClock,
+        bossHitOverlayPresentation: BossHitOverlayPresentationFrame,
     ) {
         val unitPaint = Paint(Paint.ANTI_ALIAS_FLAG)
         val worldToViewportScale = viewportWidth / WORLD_WIDTH
+        val bossHitEffectsByTarget = bossHitOverlayPresentation.effects
+            .associateBy(BossHitOverlayAnimationFrame::targetId)
         val unitFrameKeys = state.units.mapTo(mutableSetOf()) { unit ->
             UnitDrawableFrameKey(
                 matchId = state.matchId,
@@ -1346,6 +1371,28 @@ internal class BattlefieldRenderer(
                     ),
                     spritePaint,
                 )
+                bossHitEffectsByTarget[unit.entityId]?.let { effect ->
+                    val animation = BossPresentationCatalog
+                        .definition(effect.presentationKey)
+                        .hitOverlayAnimation ?: return@let
+                    val overlay = assets.bossHitOverlayFrame(
+                        effect.presentationKey,
+                        effect.frameIndex,
+                    ) ?: return@let
+                    val overlaySize =
+                        spriteHeight * animation.canvasSizeToUnitSpriteHeight
+                    val unitCenterY =
+                        baselineY - spriteHeight / 2f + transparentBottomPadding
+                    drawTextureAtWorldSizeWithAlpha(
+                        canvas = canvas,
+                        bitmap = overlay,
+                        centerX = spriteCenterX,
+                        baselineY = unitCenterY + overlaySize / 2f,
+                        width = overlaySize,
+                        height = overlaySize,
+                        opacity = 1f,
+                    )
+                }
                 drawHealthBar(
                     canvas = canvas,
                     centerX = centerX,

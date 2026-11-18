@@ -21,6 +21,7 @@ const config: AnimationConfig = parseAnimationConfig({
   runtimeBossIdleTargets: ["ancient_war_oak"],
   runtimeBossSequences: [
     "anim_boss_boulderbloom_campaign_idle",
+    "anim_boss_boulderbloom_attack_left",
     "anim_boss_boulderbloom_walk",
     "anim_boss_ancient_war_oak_attack_left",
     "anim_boss_ancient_war_oak_attack_right",
@@ -158,6 +159,12 @@ describe("buildAnimationCatalog", () => {
       target: "boulderbloom",
       type: "walk",
       frameIndices: Array.from({ length: 32 }, (_, index) => index),
+      hasRuntimeLoader: true,
+    });
+    expect(sequenceOf("anim_boss_boulderbloom_attack_left", 45)).toMatchObject({
+      target: "boulderbloom",
+      type: "attack_left",
+      frameIndices: Array.from({ length: 45 }, (_, index) => index),
       hasRuntimeLoader: true,
     });
     expect(sequenceOf("anim_boss_boulderbloom_campaign_idle", 32)).toMatchObject({
@@ -390,9 +397,53 @@ describe("repository animation catalog", () => {
         targetConfigured: true,
         hasRuntimeLoader: true,
       });
-    expect(catalog.sequences.filter(sequence => sequence.category === "boss")).toHaveLength(14);
+    expect(catalog.sequences.find(sequence => sequence.id === "anim_boss_boulderbloom_attack_left"))
+      .toMatchObject({
+        category: "boss",
+        target: "boulderbloom",
+        type: "attack_left",
+        frameIndices: Array.from({ length: 45 }, (_, index) => index),
+        targetConfigured: true,
+        hasRuntimeLoader: true,
+      });
+    expect(catalog.sequences.filter(sequence => sequence.category === "boss")).toHaveLength(20);
     expect(catalog.sequences.filter(sequence => sequence.category === "boss"))
       .toEqual(expect.arrayContaining([
+        expect.objectContaining({
+          target: "luminous_mycelium_siege_lord",
+          type: "death",
+          frameIndices: Array.from({ length: 60 }, (_, index) => index),
+          targetConfigured: true,
+          hasRuntimeLoader: true,
+        }),
+        expect.objectContaining({
+          target: "luminous_mycelium_siege_lord",
+          type: "attack_right",
+          frameIndices: Array.from({ length: 60 }, (_, index) => index),
+          targetConfigured: true,
+          hasRuntimeLoader: true,
+        }),
+        expect.objectContaining({
+          target: "luminous_mycelium_siege_lord",
+          type: "attack_left",
+          frameIndices: Array.from({ length: 60 }, (_, index) => index),
+          targetConfigured: true,
+          hasRuntimeLoader: true,
+        }),
+        expect.objectContaining({
+          target: "luminous_mycelium_siege_lord",
+          type: "idle",
+          frameIndices: Array.from({ length: 75 }, (_, index) => index),
+          targetConfigured: true,
+          hasRuntimeLoader: true,
+        }),
+        expect.objectContaining({
+          target: "luminous_mycelium_siege_lord",
+          type: "hit_overlay",
+          frameIndices: Array.from({ length: 12 }, (_, index) => index),
+          targetConfigured: true,
+          hasRuntimeLoader: true,
+        }),
         expect.objectContaining({
           target: "thorncrown",
           type: "idle",

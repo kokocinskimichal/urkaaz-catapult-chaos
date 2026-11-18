@@ -91,7 +91,7 @@ class AmmunitionDefinitionsTest {
         assertTrue(plagueBehavior.driftsWithWind)
         assertEquals(0.75f, plagueBehavior.windDriftMultiplier)
         assertTrue(plagueBehavior.followsTerrain)
-        assertEquals(8, plagueBehavior.damagePerTick)
+        assertEquals(20, plagueBehavior.damagePerTick)
         assertEquals(
             300f,
             GameBalanceFixtures.balance.ammunition
@@ -100,7 +100,7 @@ class AmmunitionDefinitionsTest {
         assertEquals(300f, plague.damage.unitRadius)
         assertEquals(300f, plague.damage.fortressRadius)
         assertEquals(300f, plagueBehavior.radius)
-        assertEquals(6f, plagueBehavior.durationSeconds)
+        assertEquals(3f, plagueBehavior.durationSeconds)
         assertEquals(0, plague.damage.fortressDamage)
         assertEquals(0, plagueBehavior.fortressDamagePerTick)
     }

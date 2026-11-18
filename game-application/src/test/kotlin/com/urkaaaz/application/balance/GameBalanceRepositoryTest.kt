@@ -40,6 +40,7 @@ class GameBalanceRepositoryTest {
         val oakLevel45 = result.balance.config.bosses.single {
             it.id == "boss.central-ancient-war-oak.level-45"
         }
+        assertEquals("luminous_mycelium_siege_lord", oakLevel45.presentationKey)
         assertEquals(432f, oakLevel45.collision.width)
         assertEquals(576f, oakLevel45.collision.height)
         assertEquals(

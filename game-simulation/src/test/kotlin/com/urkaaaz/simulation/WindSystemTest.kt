@@ -9,7 +9,7 @@ import kotlin.test.assertNotEquals
 
 class WindSystemTest {
     @Test
-    fun defaultSimulationScaleAppliesFiftyPercentMoreWindAcceleration() {
+    fun defaultSimulationScaleAppliesTheConfiguredWindAcceleration() {
         val config = SimulationConfig(
             balance = GameBalanceFixtures.balance,
             bounds = WorldBounds(width = 1_000f, height = 600f),
@@ -20,8 +20,8 @@ class WindSystemTest {
             accelerationScale = config.windAccelerationScale,
         )
 
-        assertEquals(390f, config.windAccelerationScale)
-        assertEquals(195f, wind.accelerationX())
+        assertEquals(760f, config.windAccelerationScale)
+        assertEquals(380f, wind.accelerationX())
     }
 
     @Test

@@ -47,9 +47,49 @@ describe("terrain asset index", () => {
       soil: "/api/assets/terrain/green_frontier/terrain_green_frontier_soil_00.png",
       cap: "/api/assets/terrain/green_frontier/terrain_green_frontier_cap_00.png",
     });
+    expect(terrainThemeAssetPaths("luminous_mycelium")).toEqual({
+      background: "/api/assets/terrain/luminous_mycelium/background_luminous_mycelium.png",
+      soil: "/api/assets/terrain/luminous_mycelium/terrain_luminous_mycelium_soil_00.png",
+      cap: "/api/assets/terrain/luminous_mycelium/terrain_luminous_mycelium_cap_00.png",
+    });
     const keys = parseAssetIndex("terrain_green_frontier_tree_00.png");
     expect(firstAssetKeyForBiome(keys, "sunken_marshes", "tree"))
       .toBe("terrain_green_frontier_tree_00");
+  });
+
+  it("adds Luminous Mycelium assets, including numbered Relics without suffixes, to the map palette", () => {
+    const keys = parseAssetIndex([
+      "terrain_luminous_mycelium_tree_00.png",
+      "terrain_luminous_mycelium_rock_00.png",
+      "terrain_luminous_mycelium_prop_00.png",
+      "terrain_luminous_mycelium_relic_01.png",
+      "terrain_luminous_mycelium_relic_08.png",
+    ].join("\n"));
+    const palette = paletteAssetsForBiome(keys, "luminous_mycelium");
+
+    expect(palette.tree[0].assetKey).toBe("terrain_luminous_mycelium_tree_00");
+    expect(palette.rock[0].assetKey).toBe("terrain_luminous_mycelium_rock_00");
+    expect(palette.prop[0].assetKey).toBe("terrain_luminous_mycelium_prop_00");
+    expect(palette.relic).toEqual([
+      {
+        assetKey: "relic.luminous_mycelium.small.1",
+        category: "relic",
+        label: "relic 01",
+        thumbnailPath: "/api/assets/terrain/luminous_mycelium/terrain_luminous_mycelium_relic_01.png",
+        relicSize: "SMALL",
+      },
+      {
+        assetKey: "relic.luminous_mycelium.small.8",
+        category: "relic",
+        label: "relic 08",
+        thumbnailPath: "/api/assets/terrain/luminous_mycelium/terrain_luminous_mycelium_relic_08.png",
+        relicSize: "SMALL",
+      },
+    ]);
+    expect(relicAssetPath("luminous_mycelium", "relic.luminous_mycelium.small.1", keys))
+      .toBe(palette.relic[0].thumbnailPath);
+    expect(isKnownMapDecoration("relic.luminous_mycelium.small.8", "luminous_mycelium", keys))
+      .toBe(true);
   });
 
   it("builds image palettes and maps relic keys to their biome assets", () => {

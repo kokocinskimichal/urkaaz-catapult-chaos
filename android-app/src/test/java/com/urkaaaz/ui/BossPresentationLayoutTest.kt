@@ -6,6 +6,70 @@ import org.junit.Test
 
 class BossPresentationLayoutTest {
     @Test
+    fun frameArtWithTransparentReferencePaddingStaysOnTheGroundAnchor() {
+        val animation = BossSpriteAnimationDefinition(
+            frameCount = 1,
+            durationMilliseconds = 1L,
+            frameWidth = 384,
+            frameHeight = 384,
+            referenceArtBounds = BossArtBounds(
+                left = 0.2f,
+                top = 0.1f,
+                right = 0.8f,
+                bottom = 0.9f,
+            ),
+            frameArtBounds = BossArtBounds(
+                left = 0.2f,
+                top = 0.1f,
+                right = 0.8f,
+                bottom = 0.9f,
+            ),
+        )
+        val groundBaselineY = 500f
+        val bounds = BossPresentationLayout.frameDrawBoundsAtGroundBaseline(
+            centerX = 200f,
+            groundBaselineY = groundBaselineY,
+            visualWidth = 300f,
+            visualHeight = 300f,
+            animation = animation,
+        )
+        val visibleBottom = bounds.baselineY -
+            (1f - animation.frameArtBounds.bottom) * bounds.height
+
+        assertEquals(groundBaselineY, visibleBottom, 0.001f)
+    }
+
+    @Test
+    fun staticArtworkBoundsKeepArtworkCenteredAndOnItsGroundBaseline() {
+        val centerX = 200f
+        val baselineY = 500f
+        val visualWidth = 240f
+        val visualHeight = 360f
+        val artBounds = BossArtBounds(
+            left = 0.2f,
+            top = 0.1f,
+            right = 0.8f,
+            bottom = 0.9f,
+        )
+        val drawBounds = BossPresentationLayout.staticDrawBounds(
+            centerX = centerX,
+            baselineY = baselineY,
+            visualWidth = visualWidth,
+            visualHeight = visualHeight,
+            artBounds = artBounds,
+        )
+        val artCenterX = drawBounds.centerX +
+            (artBounds.centerX - 0.5f) * drawBounds.width
+        val artBottom = drawBounds.baselineY -
+            (1f - artBounds.bottom) * drawBounds.height
+
+        assertEquals(visualWidth, drawBounds.width * artBounds.width, 0.001f)
+        assertEquals(visualHeight, drawBounds.height * artBounds.height, 0.001f)
+        assertEquals(centerX, artCenterX, 0.001f)
+        assertEquals(baselineY, artBottom, 0.001f)
+    }
+
+    @Test
     fun warOakHitboxIsInsetWhileTheVisibleTreeKeepsItsPreviousSize() {
         val presentation = BossPresentationCatalog.definition("ancient_war_oak")
         val animation = requireNotNull(presentation.idleAnimation)

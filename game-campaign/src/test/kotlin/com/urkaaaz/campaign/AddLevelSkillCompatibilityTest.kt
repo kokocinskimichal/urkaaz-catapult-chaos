@@ -35,9 +35,9 @@ class AddLevelSkillCompatibilityTest {
         val demo = DemoLevelDefinitions.default(campaignBalance)
 
         assertEquals("demo-map", demo.mapDefinition.mapId)
-        assertEquals(TerrainBiome.SUNKEN_MARSHES, DemoLevelDefinitions.terrainBiome)
-        assertEquals(TerrainBiome.SUNKEN_MARSHES, demo.biome)
-        assertEquals(TerrainBiome.SUNKEN_MARSHES.mapId, demo.mapDefinition.biome)
+        assertEquals(TerrainBiome.LUMINOUS_MYCELIUM, DemoLevelDefinitions.terrainBiome)
+        assertEquals(TerrainBiome.LUMINOUS_MYCELIUM, demo.biome)
+        assertEquals(TerrainBiome.LUMINOUS_MYCELIUM.mapId, demo.mapDefinition.biome)
         assertEquals(1f, demo.initialWind.direction)
         assertEquals(0.25f, demo.initialWind.strength)
         assertTrue(MapDefinitionValidator.validate(demo.mapDefinition).isValid)

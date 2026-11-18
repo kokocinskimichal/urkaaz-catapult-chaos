@@ -12,7 +12,7 @@ data class DemoLevelDefinition(
 )
 
 object DemoLevelDefinitions {
-    val terrainBiome: TerrainBiome = TerrainBiome.SUNKEN_MARSHES
+    val terrainBiome: TerrainBiome = TerrainBiome.LUMINOUS_MYCELIUM
 
     fun default(campaignBalance: CampaignBalance): DemoLevelDefinition =
         fromRepository(MapDefinitionRepository.bundled, campaignBalance)

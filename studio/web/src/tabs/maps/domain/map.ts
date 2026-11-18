@@ -6,6 +6,7 @@ export const MAP_BIOMES = [
   { value: "copperwood", label: "Copperwood" },
   { value: "ashen_march", label: "Ashen March" },
   { value: "sunken_marshes", label: "Sunken Marshes" },
+  { value: "luminous_mycelium", label: "Luminous Mycelium" },
 ] as const;
 export type MapBiome = typeof MAP_BIOMES[number]["value"];
 

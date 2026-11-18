@@ -88,6 +88,7 @@ class MapDefinitionValidatorTest {
             },
         )
         val definition = source.copy(
+            biome = "green_frontier",
             terrain = terrain,
             decorations = listOf(
                 MapDecoration(

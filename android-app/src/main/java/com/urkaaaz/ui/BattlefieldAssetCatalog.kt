@@ -102,6 +102,7 @@ internal class BattlefieldAssetCatalog(
         onAssetReady = onBitmapReady,
     )
     private val unitAnimationCache = mutableMapOf<String, BitmapFrameSequence>()
+    private val bossHitOverlayFrameSequences = mutableMapOf<String, BitmapFrameSequence>()
     private val pinnedUnitFallbackBitmaps = mutableMapOf<String, Bitmap>()
     private val teamTextureBitmapCache = TeamTextureBitmapCache()
     private val teamTextureConfigurationCache = mutableMapOf<String, Map<String, String>>()
@@ -245,6 +246,38 @@ internal class BattlefieldAssetCatalog(
                 TerrainDecoration(loadBitmap("terrain_ashen_march_prop_01"), BattlefieldAssetKind.PROP),
             ),
             fallbackColor = Color.rgb(81, 75, 68),
+        ),
+        "LUMINOUS_MYCELIUM" to BattlefieldTheme(
+            background = loadBitmap("background_luminous_mycelium"),
+            soil = loadBitmap("terrain_luminous_mycelium_soil_fill_00"),
+            cap = loadBitmap("terrain_luminous_mycelium_cap"),
+            decorations = listOf(
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_00"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_01"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_02"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_03"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_04"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_05"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_06"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_tree_07"), BattlefieldAssetKind.TREE),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_00"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_01"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_02"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_03"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_04"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_05"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_06"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_rock_07"), BattlefieldAssetKind.ROCK),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_00"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_01"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_02"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_03"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_04"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_05"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_06"), BattlefieldAssetKind.PROP),
+                TerrainDecoration(loadBitmap("terrain_luminous_mycelium_prop_07"), BattlefieldAssetKind.PROP),
+            ),
+            fallbackColor = Color.rgb(56, 38, 77),
         ),
         "SUNKEN_MARSHES" to BattlefieldTheme(
             background = loadBitmap("background_sunken_marshes"),
@@ -702,6 +735,30 @@ internal class BattlefieldAssetCatalog(
         )
     }
 
+    fun bossHitOverlayFrame(presentationKey: String, frameIndex: Int): Bitmap? {
+        val animation = BossPresentationCatalog.definition(presentationKey).hitOverlayAnimation
+            ?: return null
+        require(frameIndex in 0 until animation.frameCount) {
+            "Boss hit overlay frame index $frameIndex is outside 0 until ${animation.frameCount}"
+        }
+        val frames = bossHitOverlayFrameSequences.getOrPut(presentationKey) {
+            loadAnimationFrames(
+                BossPresentationCatalog.hitOverlayFrameSpritePrefix(presentationKey),
+            )
+        }
+        check(frames.frameCount == animation.frameCount) {
+            "Boss hit overlay '$presentationKey' must contain " +
+                "${animation.frameCount} frames, found ${frames.frameCount}"
+        }
+        val bitmap = frames.requestFrame(frameIndex).bitmap ?: return null
+        check(bitmap.width == animation.frameWidth && bitmap.height == animation.frameHeight) {
+            "Boss hit overlay frame " +
+                "'${BossPresentationCatalog.hitOverlayFrameSpriteName(presentationKey, frameIndex)}' " +
+                "must be ${animation.frameWidth}x${animation.frameHeight}"
+        }
+        return bitmap
+    }
+
     private fun bossAnimationFrame(
         animation: BossSpriteAnimationDefinition,
         frameIndex: Int,
@@ -1047,6 +1104,9 @@ internal class BattlefieldAssetCatalog(
                     "terrain_green_frontier_relic_09_worn_boot",
                     "terrain_green_frontier_relic_10_hand_shovel",
                 ),
+                "luminous_mycelium" to (1..8).map { index ->
+                    "terrain_luminous_mycelium_relic_${index.toString().padStart(2, '0')}"
+                },
             )
             biomeResources.forEach { (biome, resources) ->
                 resources.forEachIndexed { index, resourceName ->

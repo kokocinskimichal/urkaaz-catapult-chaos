@@ -1,5 +1,6 @@
 package com.urkaaaz.ui
 
+import com.urkaaaz.android.R
 import com.urkaaaz.contracts.BossAttackAnimationTiming
 import com.urkaaaz.contracts.BossPhase
 import org.junit.Assert.assertEquals
@@ -11,7 +12,6 @@ class BossPresentationCatalogTest {
     @Test
     fun bossesWithoutAnimationsKeepStaticArtworkForEveryPhase() {
         val keys = listOf(
-            "burntwood_warden",
             "copperwood_final_boss",
             "copperwood_siege_lord",
             "frozen_troll",
@@ -35,9 +35,188 @@ class BossPresentationCatalogTest {
     }
 
     @Test
+    fun burntwoodWardenUsesItsApprovedLoopingIdleWithoutChangingItsReferenceArtBounds() {
+        val presentation = BossPresentationCatalog.definition("burntwood_warden")
+        val idle = requireNotNull(presentation.idleAnimation)
+
+        assertEquals(
+            "anim_boss_burntwood_warden_idle_000",
+            presentation.staticSprite,
+        )
+        assertEquals(R.string.boss_name_burntwood_warden, presentation.nameResource)
+        assertEquals(60, idle.frameCount)
+        assertEquals(4_000L, idle.durationMilliseconds)
+        assertEquals(512, idle.frameWidth)
+        assertEquals(512, idle.frameHeight)
+        assertEquals(true, idle.loops)
+        assertEquals(
+            BossArtBounds(
+                left = 129f / 1254f,
+                top = 97f / 1254f,
+                right = 1144f / 1254f,
+                bottom = 1152f / 1254f,
+            ),
+            idle.referenceArtBounds,
+        )
+        assertEquals(
+            BossArtBounds(
+                left = 93f / 512f,
+                top = 134f / 512f,
+                right = 426f / 512f,
+                bottom = 479f / 512f,
+            ),
+            idle.frameArtBounds,
+        )
+        assertEquals(
+            "anim_boss_burntwood_warden_idle_000",
+            BossPresentationCatalog.idleFrameSpriteName("burntwood_warden", 0),
+        )
+        assertEquals(
+            "anim_boss_burntwood_warden_idle_059",
+            BossPresentationCatalog.idleFrameSpriteName("burntwood_warden", 59),
+        )
+        assertEquals(59, idle.frameIndex(3_999L))
+        assertEquals(0, idle.frameIndex(4_000L))
+    }
+
+    @Test
+    fun luminousMyceliumSiegeLordUsesItsApprovedIdleSequenceAndMeasuredArtworkBounds() {
+        val presentation = BossPresentationCatalog.definition("luminous_mycelium_siege_lord")
+        val idle = requireNotNull(presentation.idleAnimation)
+        val attackLeft = requireNotNull(presentation.attackAnimation(BossAttackDirection.LEFT))
+        val attackRight = requireNotNull(presentation.attackAnimation(BossAttackDirection.RIGHT))
+        val death = requireNotNull(presentation.deathAnimation())
+        val hitOverlay = requireNotNull(presentation.hitOverlayAnimation)
+
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_idle_000",
+            presentation.staticSprite,
+        )
+        assertEquals(
+            R.string.boss_name_luminous_mycelium_siege_lord,
+            presentation.nameResource,
+        )
+        assertEquals(75, idle.frameCount)
+        assertEquals(5_042L, idle.durationMilliseconds)
+        assertEquals(384, idle.frameWidth)
+        assertEquals(384, idle.frameHeight)
+        assertEquals(
+            BossArtBounds(
+                left = 283f / 1254f,
+                top = 130f / 1254f,
+                right = 962f / 1254f,
+                bottom = 1105f / 1254f,
+            ),
+            idle.referenceArtBounds,
+        )
+        assertEquals(idle.referenceArtBounds, presentation.staticArtBounds)
+        assertEquals(
+            BossArtBounds(
+                left = 87f / 384f,
+                top = 39f / 384f,
+                right = 295f / 384f,
+                bottom = 339f / 384f,
+            ),
+            idle.frameArtBounds,
+        )
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_idle_000",
+            BossPresentationCatalog.idleFrameSpriteName("luminous_mycelium_siege_lord", 0),
+        )
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_idle_074",
+            BossPresentationCatalog.idleFrameSpriteName("luminous_mycelium_siege_lord", 74),
+        )
+        assertEquals(
+            720f,
+            432f * presentation.visualScale * idle.referenceArtBounds.height,
+            0.01f,
+        )
+        assertEquals(60, attackLeft.frameCount)
+        assertEquals(BossAttackAnimationTiming.ANCIENT_WAR_OAK_UNIT_ATTACK_DURATION_MILLISECONDS, attackLeft.durationMilliseconds)
+        assertEquals(512, attackLeft.frameWidth)
+        assertEquals(384, attackLeft.frameHeight)
+        assertEquals(false, attackLeft.loops)
+        assertEquals(
+            BossArtBounds(
+                left = 192f / 512f,
+                top = 114f / 384f,
+                right = 347f / 512f,
+                bottom = 337f / 384f,
+            ),
+            attackLeft.frameArtBounds,
+        )
+        assertEquals(60, attackRight.frameCount)
+        assertEquals(attackLeft.durationMilliseconds, attackRight.durationMilliseconds)
+        assertEquals(512, attackRight.frameWidth)
+        assertEquals(384, attackRight.frameHeight)
+        assertEquals(false, attackRight.loops)
+        assertEquals(
+            BossArtBounds(
+                left = 165f / 512f,
+                top = 114f / 384f,
+                right = 319f / 512f,
+                bottom = 337f / 384f,
+            ),
+            attackRight.frameArtBounds,
+        )
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_attack_left_059",
+            BossPresentationCatalog.attackFrameSpriteName(
+                "luminous_mycelium_siege_lord",
+                BossAttackDirection.LEFT,
+                59,
+            ),
+        )
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_attack_right_059",
+            BossPresentationCatalog.attackFrameSpriteName(
+                "luminous_mycelium_siege_lord",
+                BossAttackDirection.RIGHT,
+                59,
+            ),
+        )
+        assertEquals(60, death.frameCount)
+        assertEquals(4_000L, death.durationMilliseconds)
+        assertEquals(512, death.frameWidth)
+        assertEquals(384, death.frameHeight)
+        assertEquals(false, death.loops)
+        assertEquals(
+            BossArtBounds(
+                left = 178f / 512f,
+                top = 114f / 384f,
+                right = 333f / 512f,
+                bottom = 337f / 384f,
+            ),
+            death.frameArtBounds,
+        )
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_death_059",
+            BossPresentationCatalog.deathFrameSpriteName("luminous_mycelium_siege_lord", 59),
+        )
+        assertEquals("hit_overlay", hitOverlay.sequenceType)
+        assertEquals(12, hitOverlay.frameCount)
+        assertEquals(500L, hitOverlay.durationMilliseconds)
+        assertEquals(512, hitOverlay.frameWidth)
+        assertEquals(512, hitOverlay.frameHeight)
+        assertEquals(1.8f, hitOverlay.canvasSizeToUnitSpriteHeight, 0f)
+        assertEquals(11, hitOverlay.frameIndex(499L))
+        assertEquals(
+            "anim_boss_luminous_mycelium_siege_lord_hit_overlay_011",
+            BossPresentationCatalog.hitOverlayFrameSpriteName(
+                "luminous_mycelium_siege_lord",
+                11,
+            ),
+        )
+    }
+
+    @Test
     fun boulderbloomUsesItsStaticSpriteAndLoopingWalkFrames() {
         val presentation = BossPresentationCatalog.definition("boulderbloom")
         val walk = requireNotNull(presentation.walkAnimation)
+        val attackLeft = requireNotNull(
+            presentation.attackAnimation(BossAttackDirection.LEFT),
+        )
 
         assertEquals("anim_boss_boulderbloom_idle_000", presentation.staticSprite)
         assertEquals(1.29f, presentation.visualScale, 0f)
@@ -54,6 +233,39 @@ class BossPresentationCatalogTest {
             "anim_boss_boulderbloom_walk_031",
             BossPresentationCatalog.walkFrameSpriteName("boulderbloom", 31),
         )
+        assertEquals(45, attackLeft.frameCount)
+        assertEquals(3_000L, attackLeft.durationMilliseconds)
+        assertEquals(576, attackLeft.frameWidth)
+        assertEquals(768, attackLeft.frameHeight)
+        assertEquals(false, attackLeft.loops)
+        assertEquals(walk.referenceArtBounds, attackLeft.referenceArtBounds)
+        assertEquals(1145f / 1374f, attackLeft.referenceCanvasAspect, 0f)
+        assertEquals(
+            BossArtBounds(
+                left = 162f / 576f,
+                top = 356f / 768f,
+                right = 437f / 576f,
+                bottom = 659f / 768f,
+            ),
+            attackLeft.frameArtBounds,
+        )
+        assertEquals(
+            "anim_boss_boulderbloom_attack_left_000",
+            BossPresentationCatalog.attackFrameSpriteName(
+                "boulderbloom",
+                BossAttackDirection.LEFT,
+                0,
+            ),
+        )
+        assertEquals(
+            "anim_boss_boulderbloom_attack_left_044",
+            BossPresentationCatalog.attackFrameSpriteName(
+                "boulderbloom",
+                BossAttackDirection.LEFT,
+                44,
+            ),
+        )
+        assertNull(presentation.attackAnimation(BossAttackDirection.RIGHT))
     }
 
     @Test

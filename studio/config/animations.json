@@ -3,13 +3,18 @@
     "character": ["defender", "demolisher", "raging_boar", "sapper", "slingmaster"],
     "spell": ["fortress_shield", "haste", "runic_bastion"],
     "ammunition": ["demolisher", "fire_rain", "plague_cauldron", "powder_barrel", "rock", "siege_bomb"],
-    "boss": ["ancient_war_oak", "boulderbloom", "burntwood_warden", "copperwood_final_boss", "copperwood_siege_lord", "frozen_troll", "old_yeti_sovereign", "scorchbound_king", "thorncrown"]
+    "boss": ["ancient_war_oak", "boulderbloom", "burntwood_warden", "copperwood_final_boss", "copperwood_siege_lord", "frozen_troll", "luminous_mycelium_siege_lord", "old_yeti_sovereign", "scorchbound_king", "thorncrown"]
   },
   "teamTextureTargets": ["defender", "demolisher", "raging_boar", "sapper", "slingmaster"],
-  "runtimeBossIdleTargets": ["ancient_war_oak"],
+  "runtimeBossIdleTargets": ["ancient_war_oak", "burntwood_warden", "luminous_mycelium_siege_lord"],
   "runtimeBossSequences": [
     "anim_boss_boulderbloom_campaign_idle",
+    "anim_boss_boulderbloom_attack_left",
     "anim_boss_boulderbloom_walk",
+    "anim_boss_luminous_mycelium_siege_lord_attack_left",
+    "anim_boss_luminous_mycelium_siege_lord_attack_right",
+    "anim_boss_luminous_mycelium_siege_lord_death",
+    "anim_boss_luminous_mycelium_siege_lord_hit_overlay",
     "anim_boss_ancient_war_oak_attack_left",
     "anim_boss_ancient_war_oak_attack_right",
     "anim_boss_ancient_war_oak_death"

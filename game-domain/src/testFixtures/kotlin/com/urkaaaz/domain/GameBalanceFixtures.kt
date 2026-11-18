@@ -139,10 +139,10 @@ object GameBalanceFixtures {
                         130f,
                         FriendlyFirePolicy.ENEMY_ONLY,
                     ),
-                    DamageProfile(8, 0, 300f, 300f, AmmunitionFalloff.LINEAR, 0),
+                    DamageProfile(20, 0, 300f, 300f, AmmunitionFalloff.LINEAR, 0),
                     TerrainProfile(false, 0f, 0f),
                     AmmunitionImpactBehavior.LingeringArea(
-                        300f, 6f, 1f, 8, 0, true, 0.75f, true,
+                        300f, 3f, 1f, 20, 0, true, 0.75f, true,
                         UnitStatus.POISONED, FriendlyFirePolicy.ENEMY_ONLY,
                     ),
                     setOf(AmmunitionHitLayer.TERRAIN, AmmunitionHitLayer.FORTRESS),
@@ -170,8 +170,8 @@ object GameBalanceFixtures {
             fortresses = FortressBalance(500, 5_000),
             catapult = CatapultBalance(45f, 50f),
             match = MatchBalance(300_000L, 300_000L),
-            physics = PhysicsBalance(420f, 390f),
-            wind = WindBalance(8f, 3f, 18f, 24f, 0.35f, 0.9f),
+            physics = PhysicsBalance(420f, 760f),
+            wind = WindBalance(8f, 3f, 18f, 24f, 0.35f, 1.9f),
             combat = CombatBalance(
                 minimumDamageVarianceFactor = 0.8f,
                 maximumDamageVarianceFactor = 1.2f,

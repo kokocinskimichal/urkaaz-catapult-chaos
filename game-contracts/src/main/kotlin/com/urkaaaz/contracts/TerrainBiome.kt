@@ -6,6 +6,7 @@ enum class TerrainBiome(val mapId: String) {
     COPPERWOOD("copperwood"),
     ASHEN_MARCH("ashen_march"),
     SUNKEN_MARSHES("sunken_marshes"),
+    LUMINOUS_MYCELIUM("luminous_mycelium"),
     ;
 
     companion object {

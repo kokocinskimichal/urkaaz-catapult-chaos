@@ -11,7 +11,7 @@ Android presentation fallback. The strict layout repository and Studio still
 report missing authored artwork for Chapters 5–10. Campaign metadata and
 authored map anchors remain shared JSON resources in `game-campaign`. Chapter
 3 is Ironwood/Copperwood, Chapter 4 is Ashen March/Ashen March, and Chapter 5
-is Whispering Marsh/Sunken Marshes. Their level ranges and boss encounters are
+is Whispering Marsh/Luminous Mycelium. Their level ranges and boss encounters are
 unchanged.
 
 The first version contains ten chapters with ten levels each. The design must
@@ -68,9 +68,10 @@ The campaign screen must make it easy to understand:
   campaign presentation data.
 - A new Android navigation framework or a separate top-level route for every
   chapter.
-- Adding new biome implementations in this first version. New biomes for
-  chapters 6 and later are future work; the current assignments are
-  placeholders for the initial map set.
+- New gameplay rules or terrain hazards. Luminous Mycelium is a separate,
+  visual-only battlefield theme for Chapter 5; its campaign-map artwork
+  remains subject to the missing-artwork fallback described above. New biome
+  assignments for chapters 6 and later remain future work.
 - Generating, importing, or approving the final map images as part of this
   architecture plan.
 

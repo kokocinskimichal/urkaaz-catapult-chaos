@@ -92,6 +92,7 @@ data class RenderState(
     val fortressShieldHits: List<FortressShieldHitRenderState> = emptyList(),
     val boss: BossRenderState? = null,
     val bossAttack: BossAttackRenderState? = null,
+    val bossHitEffects: List<BossHitEffectRenderState> = emptyList(),
     val tutorialLockedMechanicIds: Set<String> = emptySet(),
 )
 
@@ -100,6 +101,14 @@ data class BossAttackRenderState(
     val eventId: String,
     val bossId: String,
     val direction: BossAttackDirection,
+)
+
+data class BossHitEffectRenderState(
+    val eventId: String,
+    val targetId: String,
+    val presentationKey: String,
+    val x: Float,
+    val y: Float,
 )
 
 data class BossRenderState(
@@ -590,7 +599,46 @@ object RenderStateMapper {
         bossAttack = events.lastOrNull { it is MatchEvent.BossUnitAttackStarted }?.let {
             (it as MatchEvent.BossUnitAttackStarted).toRenderState()
         },
+        bossHitEffects = bossHitEffects(snapshot, events),
         )
+    }
+
+    private fun bossHitEffects(
+        snapshot: MatchSnapshot,
+        events: List<MatchEvent>,
+    ): List<BossHitEffectRenderState> {
+        val boss = snapshot.boss?.takeIf {
+            it.presentationKey == LUMINOUS_MYCELIUM_SIEGE_LORD_PRESENTATION_KEY
+        } ?: return emptyList()
+
+        return events.filterIsInstance<MatchEvent.BossAttackHit>()
+            .asSequence()
+            .filter { hit ->
+                hit.bossId == boss.entityId &&
+                    hit.amount > 0 &&
+                    (snapshot.matchId == null || hit.matchId == snapshot.matchId)
+            }
+            .mapNotNull { hit ->
+                val appliedDamage = events.asSequence()
+                    .filterIsInstance<MatchEvent.DamageApplied>()
+                    .lastOrNull { damage ->
+                        damage.targetId == hit.targetId &&
+                            damage.matchId == hit.matchId &&
+                            damage.simulationTimeMilliseconds ==
+                                hit.simulationTimeMilliseconds
+                    }
+                val target = snapshot.units.firstOrNull { it.entityId == hit.targetId }
+                val x = appliedDamage?.x ?: target?.x ?: return@mapNotNull null
+                val y = appliedDamage?.y ?: target?.y ?: return@mapNotNull null
+                BossHitEffectRenderState(
+                    eventId = hit.eventId.value,
+                    targetId = hit.targetId.value,
+                    presentationKey = boss.presentationKey,
+                    x = x,
+                    y = y,
+                )
+            }
+            .toList()
     }
 
     private fun MatchEvent.BossUnitAttackStarted.toRenderState() = BossAttackRenderState(
@@ -617,6 +665,9 @@ object RenderStateMapper {
         blueDamage = blueDamage,
         redDamage = redDamage,
     )
+
+    private const val LUMINOUS_MYCELIUM_SIEGE_LORD_PRESENTATION_KEY =
+        "luminous_mycelium_siege_lord"
 
     private fun fortressX(
         fortress: FortressSnapshot,

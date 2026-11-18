@@ -110,6 +110,9 @@ class BattlefieldView(context: Context) : View(context) {
     private var runicBastionPresentationFrame = RunicBastionPresentationFrame()
     private val bossPresentationClock = BossPresentationClock()
     private var bossPresentationFrame = BossPresentationFrame()
+    private val bossHitOverlayPresentationClock = BossHitOverlayPresentationClock()
+    private var bossHitOverlayPresentationFrame = BossHitOverlayPresentationFrame()
+    private var preloadedBossHitOverlayKey: String? = null
     private val deathAnimationClock = UnitDeathAnimationClock()
     private val unitDeathAnimationRetention =
         UnitDeathAnimationRetention(deathAnimationClock)
@@ -237,6 +240,22 @@ class BattlefieldView(context: Context) : View(context) {
             activeFortressShieldHit = null
             fortressShieldHitElapsedRenderFrames = 0
             lastFortressShieldHitEventId = null
+            preloadedBossHitOverlayKey = null
+        }
+
+        bossHitOverlayPresentationFrame = bossHitOverlayPresentationClock.update(
+            presentationState,
+            nowMilliseconds,
+        )
+        val bossHitOverlayKey = presentationState.boss?.presentationKey
+        if (bossHitOverlayKey != preloadedBossHitOverlayKey) {
+            preloadedBossHitOverlayKey = bossHitOverlayKey
+            if (
+                bossHitOverlayKey != null &&
+                BossPresentationCatalog.definition(bossHitOverlayKey).hitOverlayAnimation != null
+            ) {
+                assets.bossHitOverlayFrame(bossHitOverlayKey, 0)
+            }
         }
 
         updateSapperBombPresentation(presentationState, nowMilliseconds)
@@ -441,6 +460,10 @@ class BattlefieldView(context: Context) : View(context) {
             state.copy(isPaused = true),
             SystemClock.uptimeMillis(),
         )
+        bossHitOverlayPresentationFrame = bossHitOverlayPresentationClock.update(
+            state.copy(isPaused = true),
+            SystemClock.uptimeMillis(),
+        )
         updateSapperBombPresentation(
             state.copy(isPaused = true),
             SystemClock.uptimeMillis(),
@@ -471,6 +494,7 @@ class BattlefieldView(context: Context) : View(context) {
             },
             runicBastionPresentation = runicBastionPresentationFrame,
             bossPresentation = bossPresentationFrame,
+            bossHitOverlayPresentation = bossHitOverlayPresentationFrame,
             fireRainPresentation = fireRainPresentationFrame,
             plagueCauldronPresentation = plagueCauldronPresentationFrame,
             sapperBombPresentation = sapperBombPresentationFrame,

@@ -167,6 +167,41 @@ class BossPresentationClockTest {
     }
 
     @Test
+    fun boulderbloomLeftAttackPlaysItsSingleNonLoopingSequence() {
+        val clock = BossPresentationClock()
+        val original = state()
+        val boulderbloom = original.copy(
+            boss = requireNotNull(original.boss).copy(
+                presentationKey = "boulderbloom",
+                phase = BossPhase.ENGAGED,
+            ),
+        )
+        val attack = requireNotNull(
+            BossPresentationCatalog.definition("boulderbloom")
+                .attackAnimation(BossAttackDirection.LEFT),
+        )
+        clock.update(boulderbloom, 0L)
+
+        val trigger = boulderbloom.copy(
+            bossAttack = BossAttackRenderState(
+                eventId = "boulderbloom-attack-left",
+                bossId = requireNotNull(boulderbloom.boss).entityId,
+                direction = BossAttackDirection.LEFT,
+            ),
+        )
+        val started = clock.update(trigger, 1_000L)
+        assertEquals(BossAttackDirection.LEFT, started.attackDirection)
+        assertEquals(0, started.attackFrameIndex)
+
+        val halfway = clock.update(trigger, 2_500L)
+        assertEquals(attack.frameIndex(1_500L), halfway.attackFrameIndex)
+
+        val finished = clock.update(trigger, 4_000L)
+        assertEquals(null, finished.attackDirection)
+        assertEquals(null, finished.attackFrameIndex)
+    }
+
+    @Test
     fun oakDeathAnimationPlaysToItsLastFrameBeforeReportingCompletion() {
         val clock = BossPresentationClock()
         val alive = state()

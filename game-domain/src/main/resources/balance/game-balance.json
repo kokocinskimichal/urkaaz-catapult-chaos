@@ -1,6 +1,6 @@
 {
   "schemaVersion": 8,
-  "balanceRevision": "game-balance-25",
+  "balanceRevision": "game-balance-27",
   "bosses": [
     {
       "id": "boss.central-ancient-war-oak.level-05",
@@ -300,7 +300,7 @@
     },
     {
       "id": "boss.central-ancient-war-oak.level-45",
-      "presentationKey": "ancient_war_oak",
+      "presentationKey": "luminous_mycelium_siege_lord",
       "archetype": "CENTRAL_OBJECTIVE",
       "maxHealth": 12000,
       "collision": {
@@ -688,7 +688,7 @@
         "friendlyFire": "ENEMY_ONLY"
       },
       "damage": {
-        "unitDamage": 8,
+        "unitDamage": 20,
         "fortressDamage": 0,
         "unitRadius": 300,
         "fortressRadius": 300,
@@ -703,9 +703,9 @@
       "behavior": {
         "kind": "LINGERING_AREA",
         "radius": 300,
-        "durationSeconds": 6,
+        "durationSeconds": 3,
         "tickIntervalSeconds": 1,
-        "damagePerTick": 8,
+        "damagePerTick": 20,
         "fortressDamagePerTick": 0,
         "driftsWithWind": true,
         "windDriftMultiplier": 0.75,
@@ -868,7 +868,7 @@
     },
     "physics": {
       "gravityAccelerationY": 420,
-      "windAccelerationScale": 390
+      "windAccelerationScale": 760
     },
     "wind": {
       "initialDelaySeconds": 8,
@@ -876,7 +876,7 @@
       "minimumChangeIntervalSeconds": 18,
       "maximumChangeIntervalSeconds": 24,
       "minimumStrength": 0.35,
-      "maximumStrength": 0.9
+      "maximumStrength": 1.9
     },
     "combat": {
       "minimumDamageVarianceFactor": 0.8,

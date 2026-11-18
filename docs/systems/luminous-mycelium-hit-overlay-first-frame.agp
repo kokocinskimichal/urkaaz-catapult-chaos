@@ -1,0 +1,91 @@
+LUMINOUS MYCELIUM — SIEGE LORD HIT OVERLAY
+Still source image for a shared one-shot unit-hit effect
+
+STATUS
+
+This prompt defines one isolated visual-effect source image only. It does not
+change attack behavior, hit detection, targeting, damage, status effects, or
+simulation rules. The finished effect will be drawn over units already hit by
+the existing Siege Lord attack.
+
+REFERENCE IMAGE INPUT
+
+Attach
+`assets_src/user_reference/luminous_mycelium/bosses/luminous_mycelium_siege_lord_selected.png`
+as a palette and rendering-style reference only. Follow its luminous
+pink-violet bioluminescence and painterly fantasy-game finish. Do not copy the
+boss, mushroom silhouette, staff, pose, or composition.
+
+PROMPT
+
+Create exactly one still 2D fantasy-game impact-effect sprite for a fixed
+side-view battlefield. This is a standalone transparent overlay that will be
+composited over different unit sprites after they have already been hit. Show
+no unit or body silhouette.
+
+Capture the effect at the instant of impact: a compact, irregular flare of
+pink-violet mycelial fire wrapping around the invisible target's torso area.
+Use layered translucent magenta, fuchsia, and deep violet flame-like ribbons,
+delicate branching mycelium filaments, and a few small glowing spores. Include
+several narrow, semi-transparent strands that cross the center so the effect
+can visibly pass in front of a unit, but preserve broad transparent gaps
+through which the unit remains readable. Keep the brightest glow near the
+center of impact and the more delicate tendrils toward the outside.
+
+Make the shape compact and direction-neutral so the same effect works for
+hits from either side. Keep it focused around a torso-sized area, not a
+screen-filling blast and not a full-body aura. It should read as magical
+bioluminescent mycelium, not ordinary orange fire. Use controlled glow and
+clear silhouettes that remain legible at small battlefield scale.
+
+Render only the effect. The target, boss, weapons, terrain, ground, projectiles,
+and battlefield are absent. The center must remain mostly transparent; the
+semi-transparent ribbons provide the partial occlusion when composited in
+game. This still is the bright opening pose for a brief non-looping hit
+effect: no lingering smoke cloud, destruction, or environmental damage.
+
+TECHNICAL REQUIREMENTS
+
+- Output exactly one PNG at 1024 x 1024 pixels, RGBA with genuine alpha
+  transparency.
+- Use a transparent background, not a checkerboard, matte, or flat color.
+- Center the effect and leave at least 96 px of clear transparent safety
+  margin on every canvas edge.
+- Keep the effect's center mostly transparent; do not create an opaque
+  silhouette, solid disk, or filled center.
+- Preserve clean alpha edges without a black, white, or colored fringe.
+- Return one still image only, not an animation, sprite sheet, contact sheet,
+  alternate take, or set of variations.
+
+NEGATIVE PROMPT
+
+character, person, humanoid silhouette, body outline, boss, mushroom creature,
+staff, weapon, unit, multiple characters, scenery, battlefield, ground,
+terrain, projectile, explosion, screen-filling blast, solid fireball, opaque
+disk, filled center, full-body aura, dense smoke, orange flames, blue energy,
+green energy, large opaque bloom, clipped tendrils, cropped particles,
+checkerboard, opaque background, flat background color, text, letters,
+numbers, logo, UI, HUD, border, frame, watermark, signature, photorealism,
+unrelated franchise, copied commercial artwork
+
+ACCEPTANCE CHECK
+
+- The image contains one compact, direction-neutral pink-violet mycelial
+  impact overlay and no character or environment.
+- Its transparent center and separated translucent strands allow an
+  underlying unit to remain identifiable while being briefly obscured.
+- The palette and painterly finish match the selected Siege Lord reference
+  without reproducing the boss or its staff.
+- The full effect is centered, unclipped, and surrounded by genuine
+  transparent pixels.
+- The image is a source still only; no attack, damage, targeting, or other
+  gameplay behavior is represented or changed.
+
+INTENDED ANIMGEN MOTION
+
+After the source still is reviewed and approved, animate one brief,
+non-looping impact: the mycelial ribbons flare and curl across the target,
+flicker once, then dissolve into a few drifting spores and transparency. Keep
+the effect centered, compact, and direction-neutral. Do not add a unit,
+change the effect palette, move the camera, or create a persistent status
+effect.

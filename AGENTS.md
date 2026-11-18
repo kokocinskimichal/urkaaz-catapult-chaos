@@ -157,6 +157,12 @@ Terminology: when the user says **mecz**, they mean the gameplay session itself
 and its runtime simulation. Use **match screen** for the Android presentation
 layer and **campaign level** for the selected level definition.
 
+Current terrain rollout: Chapter 5 (`whispering_marsh`, levels 41–50) and
+`DEMO_LEVEL` use the visual-only Luminous Mycelium biome. Its accepted
+background, soil, cap, Relics, Tree, Rock and Props assets are integrated;
+ambient assets are still pending. Do not add gameplay modifiers unless the
+user explicitly requests them.
+
 ## Repository structure
 
 | Module | Responsibility |
@@ -294,6 +300,11 @@ trajectory preview, aiming circle and simulation must use the same anchor.
   `anim_character_defender_move_blue_000.png`,
   `anim_spell_runic_bastion_creation_000.png`,
   `anim_ammunition_fire_rain_fragment_flight_000.png`.
+- Every generated-animation prompt must explicitly require the complete subject
+  and every effect to stay entirely inside the canvas on every frame, with
+  transparent safety margins on all sides. Forbid cropping or content touching
+  or crossing an edge; request a smaller subject/effect scale or expanded
+  canvas when more room is needed.
 - Keep animation target/action metadata inferable from this stable naming
   structure so Studio can group sequences without special-case legacy aliases.
 

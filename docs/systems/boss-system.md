@@ -250,8 +250,21 @@ Mapowanie pierwszej migracji:
 | 30 | Copperwood Final Boss |
 | 35 | Burntwood Warden |
 | 40 | The Scorchbound King |
-| 45 | Ancient War Oak |
+| 45 | Luminous Mycelium Siege Lord |
 | 50 | THORNCROWN |
+
+Level 45 uses the Luminous Mycelium Siege Lord presentation and localized
+name. It retains the existing level-45 central-objective gameplay profile and
+balance; only the visual presentation changed. Its 75-frame idle loop and
+60-frame directional staff attacks plus the 60-frame death sequence are
+registered for runtime presentation. A 12-frame pink mycelium hit overlay is
+also rendered over units hit by this boss. Android derives its one-shot trigger
+from the existing boss-hit and damage events; attack targeting, hit resolution,
+damage, and balance remain unchanged.
+
+Burntwood Warden keeps its existing level-35 encounter and balance. Its
+presentation now includes a 60-frame, 4-second looping idle with pulsing embers,
+nearby sparks and a subtle eye blink; it does not change the simulation.
 
 ### Chapter 1 finale art direction
 
@@ -400,8 +413,11 @@ Wybrane przez użytkownika legacy artwork zostaje przeniesione do
 istniejącymi zasadami assetów. Profile encounterów nadal korzystają z tych
 samych neutralnych grafik; Ancient War Oak ma dodatkowo zaakceptowany,
 75-klatkowy idle, dwa kierunkowe ataki po 60 klatek i 60-klatkową animację
-śmierci wygenerowane w AnimGen. Pozostałe bossy zachowują statyczne grafiki w
-meczu; ich własne sekwencje śmierci pozostają przyszłą zawartością.
+śmierci wygenerowane w AnimGen. Burntwood Warden ma również 60-klatkową pętlę
+idle wygenerowaną w AnimGen; pozostałe jego stany w meczu używają statycznej
+grafiki. Boulderbloom ma teraz również jedną 45-klatkową sekwencję ataku
+`attack_left`; pozostałe bossy zachowują statyczne grafiki w meczu, a ich
+własne sekwencje śmierci pozostają przyszłą zawartością.
 
 Animacje są prezentacją-only i nie zmieniają kontraktów gameplayu. Ancient War
 Oak odtwarza zapętlony `idle` we wszystkich fazach; `BossPresentationCatalog`
@@ -418,6 +434,12 @@ stanów renderera meczu. Ancient War Oak ponownie wykorzystuje istniejące klatk
 `idle`, a Boulderbloom ma oddzielną 32-klatkową sekwencję `campaign_idle`;
 pozostałe bossy pokazują własny statyczny sprite do czasu zatwierdzenia ich
 kampanijnych idle.
+
+Prezentacyjny `attack_left` Boulderbloom ma 45 klatek 576x768 przez 3 sekundy
+i korzysta z istniejącego eventu `BossUnitAttackStarted`; boss RED atakuje
+jednostki BLUE w lewo. Bieżący import pozostaje niezmieniony do oceny w grze:
+klatki 022–031 dotykają dolnej krawędzi canvasu, a klatka 044 ma tylko 2 px
+marginesu alpha po lewej. Nie dodano wind-upu ani nie zmieniono timingu obrażeń.
 
 Oryginalne wyjście AnimGen (video i ZIP 75 klatek 1024×1024) znajduje się w
 `assets_src/animgen/bosses/ancient_war_oak/idle/`; runtime używa
@@ -528,14 +550,15 @@ walidowana. Studio nie wymaga nowej zakładki; zmiany obejmują:
 - walidację w Studio: profil z JSON-u bez klatki jest pokazany w `catalogIssues`,
   a sekwencja z nieznanym `presentationKey` ma `targetConfigured=false`.
 
-Zakładka pokazuje statyczne bossy jako sekwencje jednoklatkowe, a Ancient War
-Oak jako 75-klatkowy `idle`. Jednoklatkowy `idle` ma loader; wieloklatkowe
-sekwencje są oznaczane jako runtime-loaded tylko dla celów z
-`runtimeBossIdleTargets`. Inne stany bossów są runtime-loaded tylko, gdy ich
-dokładny identyfikator sekwencji jest wymieniony w `runtimeBossSequences`
-(obecnie `anim_boss_ancient_war_oak_attack_left`,
-`anim_boss_ancient_war_oak_attack_right` i
-`anim_boss_ancient_war_oak_death`). Zakładka pozostaje
+Zakładka pokazuje statyczne bossy jako sekwencje jednoklatkowe, Ancient War
+Oak jako 75-klatkowy `idle`, a Burntwood Warden jako 60-klatkowy `idle`.
+Jednoklatkowy `idle` ma loader; wieloklatkowe sekwencje idle są oznaczane jako
+runtime-loaded tylko dla celów z `runtimeBossIdleTargets`, w tym Ancient War
+Oak, Burntwood Warden i Luminous Mycelium Siege Lord. Pozostałe sekwencje są
+runtime-loaded, gdy ich identyfikator jest wymieniony w `runtimeBossSequences`:
+`walk`, `attack_left` i `campaign_idle` Boulderbloom; `attack_left`,
+`attack_right`, `death` i `hit_overlay` Luminous Mycelium Siege Lord; oraz
+`attack_left`, `attack_right` i `death` Ancient War Oak. Zakładka pozostaje
 read-only i nie zapisuje assetów. Nowy boss idle wymaga wpisu w
 `BossPresentationCatalog` z liczbą klatek i granicami obrazu oraz wpisu w
 `runtimeBossIdleTargets`; nowa sekwencja ataku — wpisu w

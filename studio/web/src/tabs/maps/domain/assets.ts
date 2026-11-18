@@ -16,6 +16,17 @@ function assetBiomeForMapBiome(biome: string): string {
   return biome;
 }
 
+function relicAssetFileKey(
+  assetKeys: ReadonlySet<string>,
+  assetBiome: string,
+  category: string,
+  index: number,
+): string | undefined {
+  const numberedKey = `terrain_${assetBiome}_${category}_${String(index).padStart(2, "0")}`;
+  if (assetKeys.has(numberedKey)) return numberedKey;
+  return [...assetKeys].filter(key => key.startsWith(`${numberedKey}_`)).sort()[0];
+}
+
 const THEME_ASSETS: Record<MapBiome, { assetBiome: string; backgroundBiome: string; background: string }> = {
   green_frontier: {
     assetBiome: "green_frontier",
@@ -41,6 +52,11 @@ const THEME_ASSETS: Record<MapBiome, { assetBiome: string; backgroundBiome: stri
     assetBiome: "green_frontier",
     backgroundBiome: "sunken_marshes",
     background: "background_sunken_marshes",
+  },
+  luminous_mycelium: {
+    assetBiome: "luminous_mycelium",
+    backgroundBiome: "luminous_mycelium",
+    background: "background_luminous_mycelium",
   },
 };
 
@@ -84,14 +100,14 @@ export function paletteAssetsForBiome(
     .filter(key => key.startsWith(relicPrefix))
     .sort()
     .flatMap(assetFileKey => {
-      const match = /_(\d{2})_(.+)$/.exec(assetFileKey);
+      const match = /_(\d{2})(?:_(.+))?$/.exec(assetFileKey);
       if (!match) return [];
       const index = Number(match[1]);
       if (index < 1 || index > 10) return [];
       return [{
         assetKey: `relic.${biome}.small.${index}`,
         category: "relic" as const,
-        label: match[2].replaceAll("_", " "),
+        label: match[2]?.replaceAll("_", " ") ?? `relic ${match[1]}`,
         thumbnailPath: `/api/assets/terrain/${assetBiome}/${assetFileKey}.png`,
         relicSize: "SMALL" as const,
       }];
@@ -145,8 +161,7 @@ export function relicAssetPath(
   if (index < 1 || index > 10) return undefined;
   const assetBiome = assetBiomeForMapBiome(biome);
   const category = biome === "copperwood" ? "detail" : "relic";
-  const prefix = `terrain_${assetBiome}_${category}_${String(index).padStart(2, "0")}_`;
-  const fileKey = [...assetKeys].find(key => key.startsWith(prefix));
+  const fileKey = relicAssetFileKey(assetKeys, assetBiome, category, index);
   return fileKey ? `/api/assets/terrain/${assetBiome}/${fileKey}.png` : undefined;
 }
 
@@ -172,8 +187,7 @@ export function isKnownMapDecoration(
   const relic = /^relic\.([a-z_]+)\.small\.(\d+)$/.exec(assetKey);
   if (relic?.[1] === biome && Number(relic[2]) >= 1 && Number(relic[2]) <= 10) {
     const category = biome === "copperwood" ? "detail" : "relic";
-    const prefix = `terrain_${assetBiome}_${category}_${String(Number(relic[2])).padStart(2, "0")}_`;
-    return [...assetKeys].some(key => key.startsWith(prefix));
+    return relicAssetFileKey(assetKeys, assetBiome, category, Number(relic[2])) !== undefined;
   }
   return /^terrain_.*_(tree|rock|prop)_[^.]+$/.test(assetKey) &&
     assetKey.startsWith(`terrain_${assetBiome}_`) &&

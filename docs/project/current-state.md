@@ -26,7 +26,7 @@ kampanię, AI oraz działający match screen. Gałąź robocza: `develop`.
   a 5–10 tymczasowo mapy Green Frontier i jej kotwic jako fallbacku wyłącznie
   prezentacyjnego. Markery poziomów, ich statusy i autoryzacja Start Level
   nadal pochodzą z istniejącej progresji i `CampaignSystem`. Rozdziały 3–5
-  mają kolejno biomy Copperwood, Ashen March i Sunken Marshes; ich zakresy
+  mają kolejno biomy Copperwood, Ashen March i Luminous Mycelium; ich zakresy
   poziomów i spotkania bossów pozostały bez zmian.
 - Studio ma zakładkę Campaign do edycji pozycji X/Y wszystkich 10 markerów
   danego rozdziału. Wspólny JSON rozdziałów i osobny layout JSON są czytane
@@ -119,10 +119,14 @@ kampanię, AI oraz działający match screen. Gałąź robocza: `develop`.
   `game-domain/src/main/resources/balance/game-balance.json`; Studio ma zakładkę
   Balance i kategorię Bosses w Animations. Ancient War Oak ma 75-klatkową
   pętlę idle, 60-klatkowe ataki w lewo i prawo oraz 60-klatkową animację
-  śmierci. Po pokonaniu dowolnego bossa kamera centruje się na nim z łagodnym
-  zoomem; podsumowanie poziomu czeka na koniec animacji lub 4-sekundowego holda
-  statycznej grafiki dla bossów bez własnej sekwencji śmierci. Pozostałe
-  animacje bossów są odrębnymi przyszłymi krokami.
+  śmierci; Level 45 używa prezentacji Luminous Mycelium Siege Lord z 75-klatkowym
+  idle, kierunkowymi atakami, animacją śmierci i hit overlay; Burntwood Warden
+  ma zapętloną, 60-klatkową animację idle. Boulderbloom ma 45-klatkowy atak w
+  lewo. Animacje pozostają prezentacyjne i nie zmieniają symulacji. Po
+  pokonaniu dowolnego bossa kamera centruje się na nim z łagodnym zoomem;
+  podsumowanie poziomu czeka na koniec animacji lub 4-sekundowego holda
+  statycznej grafiki dla bossów bez własnej sekwencji śmierci. Inne brakujące
+  animacje bossów pozostają przyszłymi krokami.
 - Kampania po zwycięstwie na poziomie 50 udostępnia zwykłe poziomy 51–54, ale
   blokuje poziomy 55–100 bez kompletnych profili bossów i assetów.
 - Studio Progress edytuje developer preset z poziomem kampanii, liczbą żyć i

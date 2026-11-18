@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-11-19
+
+### Added
+
+- Added the visual-only Luminous Mycelium terrain theme with background, soil,
+  cap and eight chapter-specific Relics, Trees, Rocks and Props. Chapter 5
+  (Whispering Marsh) and the Demo level now use this biome; gameplay modifiers
+  remain unchanged.
+- Added the Level 45 Luminous Mycelium Siege Lord presentation: a 75-frame
+  idle, two directional attacks, a 60-frame death sequence and a 12-frame hit
+  overlay. Added the Burntwood Warden's 60-frame idle loop. These animations
+  do not change simulation timing or balance.
+
+### Changed
+
+- Rebalanced PLAGUE_CAULDRON to deal 20 unit damage per one-second tick over a
+  three-second lingering effect.
+
+## 2026-11-18
+
+### Added
+
+- Added Boulderbloom's 45-frame, 3-second left-facing attack animation to the
+  runtime catalog and Studio's animation catalog. Original AnimGen ZIP and MP4
+  are preserved under
+  `assets_src/animgen/bosses/green_frontier_chapter1_final_boss/attack-left/`.
+
+### Changed
+
+- Raised the configured maximum wind strength to 1.9 and added a regression
+  physical scale to 760. Full-power fortress ammunition now lands short at
+  high headwind strength for both teams, with simulation regression coverage.
+- Refreshed the ROCK impact animation with 32 transparent 512×474 frames,
+  adding a compact dust burst and subtle shockwave while retaining the
+  rock-fragment breakup. The original AnimGen ZIP and MP4 are preserved under
+  `assets_src/ammunition/rock/impact/`.
+
+## 2026-11-14
+
+### Changed
+
+- Refreshed the Plague Cauldron impact/cloud sequence with 24 transparent
+  768×576 frames. The final frame is a full cloud without cauldron remnants;
+  softly feathered alpha edges prevent impact fragments from being hard-clipped.
+  The original AnimGen ZIP/MP4 and feathered frame ZIP are preserved under
+  `assets_src/ammunition/plague-cauldron/impact/`.
+
 ## 2026-11-13
 
 ### Added

@@ -1198,10 +1198,11 @@ class DeterministicMatchSimulationTest {
         simulation.start()
         simulation.fire(EntityId("blue-catapult"), AmmunitionType.PLAGUE_CAULDRON)
 
-        val events = buildList {
-            repeat(40) {
-                addAll(simulation.advance(100))
-            }
+        val events = mutableListOf<MatchEvent>()
+        var impactTicks = 0
+        while (simulation.snapshot().effects.isEmpty() && impactTicks < 40) {
+            events += simulation.advance(100)
+            impactTicks++
         }
 
         assertTrue(events.any { it is MatchEvent.ProjectileHitTerrain })

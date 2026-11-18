@@ -173,6 +173,87 @@ class RenderStateMapperTest {
     }
 
     @Test
+    fun mapperCreatesHitOverlaysForEveryDamagedUnitHitByTheLuminousSiegeLord() {
+        val matchId = MatchId("boss-hit-overlay-match")
+        val bossId = EntityId("luminous-siege-lord")
+        val targetA = EntityId("target-a")
+        val targetB = EntityId("target-b")
+        val snapshot = MatchSnapshot(
+            matchId = matchId,
+            boss = BossSnapshot(
+                entityId = bossId,
+                profileId = "boss.central-luminous-mycelium.level-45",
+                presentationKey = "luminous_mycelium_siege_lord",
+                archetype = BossArchetype.CENTRAL_OBJECTIVE,
+                phase = BossPhase.IDLE,
+                x = 3_600f,
+                groundY = 3_200f,
+                collisionWidth = 432f,
+                collisionHeight = 576f,
+                health = 8_000,
+                maxHealth = 12_000,
+            ),
+        )
+        val events = listOf(
+            MatchEvent.BossAttackHit(
+                eventId = EventId("boss-hit-a"),
+                matchId = matchId,
+                simulationTimeMilliseconds = 1_000L,
+                bossId = bossId,
+                targetId = targetA,
+                amount = 25,
+            ),
+            MatchEvent.DamageApplied(
+                eventId = EventId("damage-a"),
+                matchId = matchId,
+                simulationTimeMilliseconds = 1_000L,
+                targetId = targetA,
+                amount = 25,
+                x = 1_250f,
+                y = 420f,
+                targetLayer = "UNIT",
+            ),
+            MatchEvent.BossAttackHit(
+                eventId = EventId("boss-hit-b"),
+                matchId = matchId,
+                simulationTimeMilliseconds = 1_000L,
+                bossId = bossId,
+                targetId = targetB,
+                amount = 30,
+            ),
+            MatchEvent.DamageApplied(
+                eventId = EventId("damage-b"),
+                matchId = matchId,
+                simulationTimeMilliseconds = 1_000L,
+                targetId = targetB,
+                amount = 30,
+                x = 1_600f,
+                y = 460f,
+                targetLayer = "UNIT",
+            ),
+            MatchEvent.BossAttackHit(
+                eventId = EventId("other-boss-hit"),
+                matchId = matchId,
+                simulationTimeMilliseconds = 1_000L,
+                bossId = EntityId("other-boss"),
+                targetId = EntityId("target-c"),
+                amount = 20,
+            ),
+        )
+
+        val effects = RenderStateMapper.map(snapshot, events).bossHitEffects
+
+        assertEquals(listOf("target-a", "target-b"), effects.map { it.targetId })
+        assertEquals(listOf("boss-hit-a", "boss-hit-b"), effects.map { it.eventId })
+        assertEquals(listOf(1_250f, 1_600f), effects.map { it.x })
+        assertEquals(listOf(420f, 460f), effects.map { it.y })
+        assertEquals(
+            setOf("luminous_mycelium_siege_lord"),
+            effects.map { it.presentationKey }.toSet(),
+        )
+    }
+
+    @Test
     fun mapperRoutesShieldHitToFortressTeam() {
         val state = RenderStateMapper.map(
             MatchSnapshot(

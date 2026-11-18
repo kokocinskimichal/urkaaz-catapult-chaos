@@ -156,8 +156,9 @@ Nie należy tworzyć osobnego generatora reliktów uruchamianego przez
 
 W rozdziałach 1–5 każdy z 50 materializowanych poziomów ma obecnie trzy
 deterministyczne placementy `RelicSize.SMALL`. Nie są losowane podczas startu
-meczu. Rozdział 5 (`SUNKEN_MARSHES`) korzysta jawnie z zestawu Green Frontier,
-ponieważ legacy nie zawierało osobnego zestawu assetów dla tego biomu.
+meczu. Rozdział 5 (`LUMINOUS_MYCELIUM`) ma własny zestaw ośmiu zaakceptowanych
+assetów `SMALL`; jego rozmieszczenie nadal wynika z definicji mapy. Nie dodano
+reliktom efektów gameplayowych.
 Wspólne assety `MEDIUM` są dostępne w katalogu i edytorze dla każdego biomu;
 ich dodanie nie zmienia placementów istniejących poziomów.
 

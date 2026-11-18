@@ -213,7 +213,7 @@ class CampaignLevelDefinitionTest {
         assertEquals("green_frontier", CampaignLevelDefinition.forLevel(10).mapDefinition.biome)
         assertEquals("copperwood", CampaignLevelDefinition.forLevel(21).mapDefinition.biome)
         assertEquals("ashen_march", CampaignLevelDefinition.forLevel(31).mapDefinition.biome)
-        assertEquals("sunken_marshes", CampaignLevelDefinition.forLevel(41).mapDefinition.biome)
+        assertEquals("luminous_mycelium", CampaignLevelDefinition.forLevel(41).mapDefinition.biome)
     }
 
     @Test
@@ -221,7 +221,7 @@ class CampaignLevelDefinitionTest {
         val level = CampaignLevelDefinition.forLevel(41)
 
         assertEquals("demo-map", level.mapDefinition.mapId)
-        assertEquals("sunken_marshes", level.mapDefinition.biome)
+        assertEquals("luminous_mycelium", level.mapDefinition.biome)
         assertTrue(UnitIds.SLINGMASTER in level.availableUnits)
         assertTrue(AmmunitionType.PLAGUE_CAULDRON in level.availableAmmunition)
         assertTrue(SpellType.RUNIC_BASTION in level.availableSpells)
