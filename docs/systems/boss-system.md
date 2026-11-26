@@ -258,9 +258,12 @@ name. It retains the existing level-45 central-objective gameplay profile and
 balance; only the visual presentation changed. Its 75-frame idle loop and
 60-frame directional staff attacks plus the 60-frame death sequence are
 registered for runtime presentation. A 12-frame pink mycelium hit overlay is
-also rendered over units hit by this boss. Android derives its one-shot trigger
-from the existing boss-hit and damage events; attack targeting, hit resolution,
-damage, and balance remain unchanged.
+rendered over units selected by the existing boss attack, starting at attack
+frame 24 when the staff tilts toward them and ending at the existing impact
+timing. The attack-start event carries selected target IDs and impact delay as
+presentation metadata; the simulation still re-evaluates targets and applies
+damage on the original impact tick. Attack targeting, hit resolution, damage,
+and balance remain unchanged.
 
 Burntwood Warden keeps its existing level-35 encounter and balance. Its
 presentation now includes a 60-frame, 4-second looping idle with pulsing embers,

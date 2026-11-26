@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-26
+
+### Changed
+
+- Start the Luminous Mycelium Siege Lord's unit-hit overlay at the staff-tilt
+  pose, using attack-start target and impact-delay metadata while leaving
+  target re-evaluation and damage on the existing impact tick.
+
 ## 2026-11-19
 
 ### Added

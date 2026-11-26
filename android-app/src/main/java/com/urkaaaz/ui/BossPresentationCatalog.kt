@@ -68,6 +68,7 @@ data class BossHitOverlayAnimationDefinition(
     val frameWidth: Int,
     val frameHeight: Int,
     val canvasSizeToUnitSpriteHeight: Float,
+    val startAttackFrameIndex: Int,
 ) {
     init {
         require(sequenceType.matches(Regex("[a-z][a-z0-9_]*")))
@@ -75,6 +76,7 @@ data class BossHitOverlayAnimationDefinition(
         require(durationMilliseconds > 0L)
         require(frameWidth > 0 && frameHeight > 0)
         require(canvasSizeToUnitSpriteHeight > 0f)
+        require(startAttackFrameIndex >= 0)
     }
 
     fun frameIndex(elapsedMilliseconds: Long): Int {
@@ -398,6 +400,7 @@ object BossPresentationCatalog {
                 frameWidth = 512,
                 frameHeight = 512,
                 canvasSizeToUnitSpriteHeight = 1.8f,
+                startAttackFrameIndex = 24,
             ),
         ),
         "frozen_troll" to BossPresentationDefinition(

@@ -19,6 +19,7 @@ import com.urkaaaz.domain.Unit
 import com.urkaaaz.domain.UnitActionState
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.roundToLong
 import kotlin.random.Random
 
 data class BossDamageResult(
@@ -36,6 +37,8 @@ data class BossTickResult(
     val fortressDamage: Int = 0,
     val phaseChanged: Boolean = false,
     val unitAttackStarted: Team? = null,
+    val unitAttackTargetIds: List<EntityId> = emptyList(),
+    val unitAttackImpactDelayMilliseconds: Long = 0L,
 )
 
 class BossSystem(
@@ -250,6 +253,9 @@ class BossSystem(
             }
             val attack = attack(BossAttackTarget.UNIT)
             val targetTeam = selectAttackTeam(targets, random)
+            val targetIds = targets.filter { it.team == targetTeam }
+                .map { it.id }
+                .sortedBy { it.value }
             remainingAttackCooldowns[attack.target] = attack.cooldownSeconds
             if (attack.windupSeconds > 0f) {
                 pendingUnitAttack = PendingUnitAttack(
@@ -260,12 +266,18 @@ class BossSystem(
                 return BossTickResult(
                     phaseChanged = previousPhase != phase,
                     unitAttackStarted = targetTeam,
+                    unitAttackTargetIds = targetIds,
+                    unitAttackImpactDelayMilliseconds =
+                        (attack.windupSeconds * 1_000f).roundToLong(),
                 )
             }
             return BossTickResult(
                 unitDamage = attackTargets(attack, targets, targetTeam),
                 phaseChanged = previousPhase != phase,
                 unitAttackStarted = targetTeam,
+                unitAttackTargetIds = targetIds,
+                unitAttackImpactDelayMilliseconds =
+                    (attack.windupSeconds * 1_000f).roundToLong(),
             )
         }
 
@@ -311,6 +323,9 @@ class BossSystem(
         val cooldownMultiplier =
             if (enraged) profile.enrage()?.attackCooldownMultiplier ?: 1f else 1f
         val targetTeam = selectAttackTeam(targets, random)
+        val targetIds = targets.filter { it.team == targetTeam }
+            .map { it.id }
+            .sortedBy { it.value }
         remainingAttackCooldowns[attack.target] = attack.cooldownSeconds * cooldownMultiplier
         if (attack.windupSeconds > 0f) {
             pendingUnitAttack = PendingUnitAttack(
@@ -321,12 +336,18 @@ class BossSystem(
             return BossTickResult(
                 phaseChanged = previousPhase != phase,
                 unitAttackStarted = targetTeam,
+                unitAttackTargetIds = targetIds,
+                unitAttackImpactDelayMilliseconds =
+                    (attack.windupSeconds * 1_000f).roundToLong(),
             )
         }
         return BossTickResult(
             unitDamage = attackTargets(attack, targets, targetTeam),
             phaseChanged = previousPhase != phase,
             unitAttackStarted = targetTeam,
+            unitAttackTargetIds = targetIds,
+            unitAttackImpactDelayMilliseconds =
+                (attack.windupSeconds * 1_000f).roundToLong(),
         )
     }
 

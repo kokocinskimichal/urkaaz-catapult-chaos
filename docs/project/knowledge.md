@@ -1443,8 +1443,10 @@ the original AnimGen ZIP and preview are in
 Level 45 uses the Luminous Mycelium Siege Lord presentation without changing
 the existing central-objective profile. It has a 75-frame idle, two 60-frame
 directional attacks, a 60-frame death sequence and a 12-frame unit-hit overlay.
-The overlay is triggered from existing boss-hit and damage events; no
-simulation behavior or timing is added.
+The overlay starts at attack frame 24 using target IDs and impact-delay metadata
+from `BossUnitAttackStarted`. The simulation still re-evaluates targets and
+applies damage on the original impact tick; the added event metadata is only
+used to synchronize presentation.
 Campaign marker idles are stored separately from match idles: Oak reuses its
 existing idle, while Boulderbloom's 32 480×480 frames are decoded on demand
 through a bounded cache and never enter the battlefield renderer. The left

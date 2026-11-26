@@ -200,6 +200,7 @@ class BossPresentationCatalogTest {
         assertEquals(512, hitOverlay.frameWidth)
         assertEquals(512, hitOverlay.frameHeight)
         assertEquals(1.8f, hitOverlay.canvasSizeToUnitSpriteHeight, 0f)
+        assertEquals(24, hitOverlay.startAttackFrameIndex)
         assertEquals(11, hitOverlay.frameIndex(499L))
         assertEquals(
             "anim_boss_luminous_mycelium_siege_lord_hit_overlay_011",

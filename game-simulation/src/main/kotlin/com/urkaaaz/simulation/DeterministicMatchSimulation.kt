@@ -1243,6 +1243,8 @@ class DeterministicMatchSimulation(
                     simulationTimeMilliseconds = simulationTimeMilliseconds,
                     bossId = boss.entityId,
                     targetTeam = targetTeam,
+                    targetIds = result.unitAttackTargetIds,
+                    impactDelayMilliseconds = result.unitAttackImpactDelayMilliseconds,
                 )
             }
         }

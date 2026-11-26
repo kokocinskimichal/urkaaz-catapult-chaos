@@ -155,7 +155,7 @@ class RenderStateMapperTest {
         val matchId = MatchId("boss-attack-direction-match")
         val snapshot = MatchSnapshot(matchId = matchId)
 
-        fun directionFor(team: Team) = RenderStateMapper.map(
+        fun attackFor(team: Team) = RenderStateMapper.map(
             snapshot,
             listOf(
                 MatchEvent.BossUnitAttackStarted(
@@ -164,12 +164,19 @@ class RenderStateMapperTest {
                     simulationTimeMilliseconds = 1L,
                     bossId = EntityId("boss-oak"),
                     targetTeam = team,
+                    targetIds = listOf(EntityId("target-${team.name.lowercase()}")),
+                    impactDelayMilliseconds = 1_234L,
                 ),
             ),
-        ).bossAttack?.direction
+        ).bossAttack
 
-        assertEquals(BossAttackDirection.LEFT, directionFor(Team.BLUE))
-        assertEquals(BossAttackDirection.RIGHT, directionFor(Team.RED))
+        val blueAttack = attackFor(Team.BLUE)
+        val redAttack = attackFor(Team.RED)
+        assertEquals(BossAttackDirection.LEFT, blueAttack?.direction)
+        assertEquals(BossAttackDirection.RIGHT, redAttack?.direction)
+        assertEquals(listOf("target-blue"), blueAttack?.targetIds)
+        assertEquals(listOf("target-red"), redAttack?.targetIds)
+        assertEquals(1_234L, blueAttack?.impactDelayMilliseconds)
     }
 
     @Test

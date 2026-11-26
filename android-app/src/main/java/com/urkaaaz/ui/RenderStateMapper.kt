@@ -101,6 +101,8 @@ data class BossAttackRenderState(
     val eventId: String,
     val bossId: String,
     val direction: BossAttackDirection,
+    val targetIds: List<String> = emptyList(),
+    val impactDelayMilliseconds: Long = 0L,
 )
 
 data class BossHitEffectRenderState(
@@ -648,6 +650,8 @@ object RenderStateMapper {
             Team.BLUE -> BossAttackDirection.LEFT
             Team.RED -> BossAttackDirection.RIGHT
         },
+        targetIds = targetIds.map { it.value },
+        impactDelayMilliseconds = impactDelayMilliseconds,
     )
 
     private fun BossSnapshot.toRenderState() = BossRenderState(

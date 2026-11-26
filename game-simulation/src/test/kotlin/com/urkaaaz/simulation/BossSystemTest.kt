@@ -172,6 +172,14 @@ class BossSystemTest {
         )
         val targetTeam = assertNotNull(started.unitAttackStarted)
         assertTrue(started.unitDamage.isEmpty())
+        assertEquals(
+            setOf(if (targetTeam == Team.BLUE) blue.id else red.id),
+            started.unitAttackTargetIds.toSet(),
+        )
+        assertEquals(
+            BossAttackAnimationTiming.ANCIENT_WAR_OAK_UNIT_ATTACK_WINDUP_MILLISECONDS,
+            started.unitAttackImpactDelayMilliseconds,
+        )
 
         val beforeImpact = boss.advance(
             deltaSeconds = BossAttackAnimationTiming

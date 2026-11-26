@@ -44,7 +44,15 @@ sealed interface MatchEvent {
         override val simulationTimeMilliseconds: Long,
         val bossId: EntityId,
         val targetTeam: Team,
-    ) : MatchEvent
+        val targetIds: List<EntityId> = emptyList(),
+        val impactDelayMilliseconds: Long = 0L,
+    ) : MatchEvent {
+        init {
+            require(impactDelayMilliseconds >= 0L) {
+                "boss attack impact delay must not be negative"
+            }
+        }
+    }
 
     data class BossAttackHit(
         override val eventId: EventId,
